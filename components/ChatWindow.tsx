@@ -13,6 +13,12 @@ export default function ChatWindow() {
   const { config } = useConfigStore();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [inputValue, setInputValue] = useState('');
+  const raw = config.suggestedQuestions as unknown;
+  const safeQuestions: string[] = Array.isArray(raw)
+    ? raw
+    : typeof raw === 'string'
+      ? raw.split(',').map((s: string) => s.trim()).filter(Boolean)
+      : [];
 
   const { messages, sendMessage, status, error, clearError } = useChat({
     transport: new TextStreamChatTransport({
@@ -107,7 +113,7 @@ export default function ChatWindow() {
               Choose a question below or type your own
             </p>
             <div className="flex flex-wrap justify-center gap-2">
-              {config.suggestedQuestions.map((question, index) => (
+              {safeQuestions.map((question, index) => (
                 <button
                   key={index}
                   onClick={() => handleSuggestedQuestion(question)}

@@ -1,11 +1,38 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { WidgetConfig, DEFAULT_CONFIG } from '@/lib/types';
-
-// Simple in-memory config store (in production, use a database)
-let currentConfig: WidgetConfig = { ...DEFAULT_CONFIG };
+import { supabase } from '@/lib/supabase';
 
 export async function GET() {
-  return NextResponse.json({ config: currentConfig });
+  try {
+    const { data, error } = await supabase
+      .from('config')
+      .select('*')
+      .eq('id', 1)
+      .single();
+
+    if (error) {
+      console.error('Supabase config fetch error:', error);
+      // Return default config if nothing in DB yet
+      return NextResponse.json({ config: { ...DEFAULT_CONFIG } });
+    }
+
+    // Map database columns to WidgetConfig format
+    const config: WidgetConfig = {
+      businessName: data.business_name || DEFAULT_CONFIG.businessName,
+      logo: data.logo_url || DEFAULT_CONFIG.logo,
+      welcomeMessage: data.welcome_message || DEFAULT_CONFIG.welcomeMessage,
+      systemPrompt: data.system_prompt || DEFAULT_CONFIG.systemPrompt,
+      primaryColor: DEFAULT_CONFIG.primaryColor,
+      secondaryColor: DEFAULT_CONFIG.secondaryColor,
+      faqKnowledge: data.knowledge_base || DEFAULT_CONFIG.faqKnowledge,
+      suggestedQuestions: data.suggested_questions || DEFAULT_CONFIG.suggestedQuestions,
+    };
+
+    return NextResponse.json({ config });
+  } catch (error) {
+    console.error('Config GET error:', error);
+    return NextResponse.json({ config: { ...DEFAULT_CONFIG } });
+  }
 }
 
 export async function POST(request: NextRequest) {
@@ -28,8 +55,28 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    currentConfig = { ...DEFAULT_CONFIG, ...config };
-    return NextResponse.json({ config: currentConfig, success: true });
+    // Map WidgetConfig format to database columns
+    const { error } = await supabase
+      .from('config')
+      .update({
+        business_name: config.businessName,
+        logo_url: config.logo,
+        welcome_message: config.welcomeMessage,
+        system_prompt: config.systemPrompt,
+        knowledge_base: config.faqKnowledge,
+        suggested_questions: config.suggestedQuestions,
+      })
+      .eq('id', 1);
+
+    if (error) {
+      console.error('Supabase update error:', error);
+      return NextResponse.json(
+        { error: 'Failed to update config' },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({ config, success: true });
   } catch (error) {
     console.error('Config API error:', error);
     return NextResponse.json(
