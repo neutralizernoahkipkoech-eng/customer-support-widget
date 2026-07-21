@@ -69,7 +69,7 @@ export const useConfigStore = create<ConfigStore>((set) => ({
   saveConfig: async (config) => {
     // Save to API
     try {
-      const adminPassword = localStorage.getItem('admin-password') || 'admin123';
+      const adminPassword = localStorage.getItem('admin-password') || '';
       const res = await fetch('/api/config', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

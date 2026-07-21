@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
     const { config, password } = await request.json();
 
     // Simple password protection
-    const adminPassword = process.env.ADMIN_PASSWORD || 'admin123';
+    const adminPassword = process.env.ADMIN_PASSWORD;
     if (password !== adminPassword) {
       return NextResponse.json(
         { error: 'Unauthorized' },
