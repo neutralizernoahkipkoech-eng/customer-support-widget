@@ -25,7 +25,10 @@ export default function WidgetPreview({ config }: Props) {
       {/* Preview Content */}
       <div className="p-4">
         {/* Chat Bubble Preview */}
-        <div className="mb-4 rounded-2xl border border-gray-200 bg-gray-50 p-4">
+        <div
+          className="mb-4 rounded-2xl border border-gray-200 p-4"
+          style={{ backgroundColor: config.backgroundColor || '#ffffff' }}
+        >
           {/* Header */}
           <div
             className="mb-3 flex items-center gap-2 rounded-xl px-3 py-2"
@@ -43,7 +46,10 @@ export default function WidgetPreview({ config }: Props) {
               <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gray-300 text-[10px] font-bold text-gray-600">
                 AI
               </div>
-              <div className="rounded-xl rounded-tl-none bg-gray-100 px-3 py-2 text-xs text-gray-700">
+              <div
+                className="rounded-xl rounded-tl-none px-3 py-2 text-xs text-gray-700"
+                style={{ backgroundColor: config.secondaryColor || '#f3f4f6' }}
+              >
                 {config.welcomeMessage || 'Hello! How can I help you today?'}
               </div>
             </div>
@@ -79,6 +85,13 @@ export default function WidgetPreview({ config }: Props) {
                 style={{ backgroundColor: config.secondaryColor }}
               />
               <span className="text-xs text-gray-600">Secondary</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div
+                className="h-6 w-6 rounded-full border border-gray-300"
+                style={{ backgroundColor: config.backgroundColor }}
+              />
+              <span className="text-xs text-gray-600">Background</span>
             </div>
           </div>
         </div>

@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { useChat } from '@ai-sdk/react';
 import { TextStreamChatTransport } from 'ai';
+import { motion } from 'framer-motion';
 import { useChatStore } from '@/lib/store';
 import { useConfigStore } from '@/lib/store';
 import ChatMessage from './ChatMessage';
 import TypingIndicator from './TypingIndicator';
 
 export default function ChatWindow() {
-  const { isOpen, setOpen } = useChatStore();
+  const { isOpen, setOpen, addMessage } = useChatStore();
   const { config } = useConfigStore();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [inputValue, setInputValue] = useState('');
@@ -44,11 +45,41 @@ export default function ChatWindow() {
     scrollToBottom();
   }, [messages, isLoading]);
 
+  // Dispatch custom event for new messages (for notification bar)
+  useEffect(() => {
+    if (messages.length > 0) {
+      const lastMsg = messages[messages.length - 1];
+      let textContent = '';
+      if ('parts' in lastMsg) {
+        for (const part of lastMsg.parts) {
+          if (part.type === 'text' && 'text' in part) {
+            textContent += part.text;
+          }
+        }
+      }
+      if (lastMsg.role === 'assistant' && textContent) {
+        window.dispatchEvent(
+          new CustomEvent('chat-new-message', {
+            detail: { aiResponse: textContent },
+          })
+        );
+      }
+    }
+  }, [messages]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = inputValue.trim();
     if (!trimmed || isLoading) return;
     if (trimmed.length > maxChars) return;
+
+    // Dispatch user message event for notification
+    window.dispatchEvent(
+      new CustomEvent('chat-new-message', {
+        detail: { userMessage: trimmed },
+      })
+    );
+
     setInputValue('');
     clearError();
     sendMessage({
@@ -58,6 +89,14 @@ export default function ChatWindow() {
 
   const handleSuggestedQuestion = (question: string) => {
     if (isLoading) return;
+
+    // Dispatch user message event for notification
+    window.dispatchEvent(
+      new CustomEvent('chat-new-message', {
+        detail: { userMessage: question },
+      })
+    );
+
     clearError();
     sendMessage({
       text: question,
@@ -67,7 +106,14 @@ export default function ChatWindow() {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed bottom-24 right-6 z-50 flex w-[380px] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl animate-slide-up">
+    <motion.div
+      initial={{ opacity: 0, y: 50, scale: 0.95 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: 50, scale: 0.95 }}
+      transition={{ duration: 0.3, ease: 'easeOut' }}
+      className="fixed bottom-24 right-6 z-50 flex w-[380px] flex-col overflow-hidden rounded-2xl border border-gray-200 shadow-2xl"
+      style={{ backgroundColor: config.backgroundColor || '#ffffff' }}
+    >
       {/* Header */}
       <div
         className="flex items-center gap-3 px-5 py-4"
@@ -79,6 +125,11 @@ export default function ChatWindow() {
             alt={config.businessName}
             className="h-8 w-8 rounded-full object-cover"
           />
+        )}
+        {!config.logo && (
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-sm">
+            🤖
+          </div>
         )}
         <div className="flex-1">
           <h3 className="text-sm font-semibold text-white">
@@ -98,13 +149,11 @@ export default function ChatWindow() {
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto bg-gray-50 py-4" style={{ maxHeight: '400px' }}>
+      <div className="flex-1 overflow-y-auto py-4" style={{ maxHeight: '400px', backgroundColor: config.backgroundColor || '#ffffff' }}>
         {messages.length === 0 && !isLoading && (
           <div className="flex flex-col items-center justify-center px-6 py-8 text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-blue-100">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
-              </svg>
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full" style={{ backgroundColor: config.primaryColor || '#2563eb' }}>
+              <span className="text-xl">🤖</span>
             </div>
             <p className="mb-2 text-sm font-medium text-gray-800">
               {config.welcomeMessage || 'Hello! How can I help you today?'}
@@ -117,7 +166,12 @@ export default function ChatWindow() {
                 <button
                   key={index}
                   onClick={() => handleSuggestedQuestion(question)}
-                  className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs text-blue-700 transition-colors hover:bg-blue-100"
+                  className="rounded-full border px-3 py-1.5 text-xs transition-colors hover:opacity-80"
+                  style={{
+                    borderColor: config.primaryColor || '#2563eb',
+                    backgroundColor: `${config.primaryColor}15` || '#eff6ff',
+                    color: config.primaryColor || '#2563eb',
+                  }}
                 >
                   {question}
                 </button>
@@ -144,6 +198,8 @@ export default function ChatWindow() {
                 content: textContent,
                 timestamp: Date.now(),
               }}
+              primaryColor={config.primaryColor}
+              secondaryColor={config.secondaryColor}
             />
           );
         })}
@@ -157,7 +213,7 @@ export default function ChatWindow() {
       </div>
 
       {/* Input */}
-      <form onSubmit={handleSubmit} className="border-t border-gray-200 bg-white p-4">
+      <form onSubmit={handleSubmit} className="border-t border-gray-200 p-4" style={{ backgroundColor: config.backgroundColor || '#ffffff' }}>
         <div className="flex items-end gap-2">
           <textarea
             value={inputValue}
@@ -184,7 +240,8 @@ export default function ChatWindow() {
             type="submit"
             disabled={isLoading || !inputValue.trim()}
             aria-label="Send message"
-            className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white transition-all hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:hover:bg-blue-600"
+            className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl text-white transition-all hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50"
+            style={{ backgroundColor: config.primaryColor || '#2563eb' }}
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 19V5m0 0l-7 7m7-7l7 7" />
@@ -195,6 +252,6 @@ export default function ChatWindow() {
           {inputValue.length}/{maxChars} &middot; Enter to send
         </p>
       </form>
-    </div>
+    </motion.div>
   );
 }

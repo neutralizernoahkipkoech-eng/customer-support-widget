@@ -12,6 +12,7 @@ export interface WidgetConfig {
   systemPrompt: string;
   primaryColor: string;
   secondaryColor: string;
+  backgroundColor: string;
   faqKnowledge: string;
   suggestedQuestions: string[];
 }
@@ -35,6 +36,7 @@ export const DEFAULT_CONFIG: WidgetConfig = {
   systemPrompt: 'You are a helpful customer support assistant for [Business Name]. Answer questions based on the provided knowledge base. Be friendly, professional, and concise.',
   primaryColor: '#2563eb',
   secondaryColor: '#f3f4f6',
+  backgroundColor: '#ffffff',
   faqKnowledge: 'BUSINESS HOURS: [Insert Hours Here]\nCONTACT INFO: [Insert Phone and Email Here]\nSERVICES: [List your services here]\nRETURN POLICY: [Insert policy here]',
   suggestedQuestions: [
     'What services do you offer?',

@@ -22,8 +22,9 @@ export async function GET() {
       logo: data.logo_url || DEFAULT_CONFIG.logo,
       welcomeMessage: data.welcome_message || DEFAULT_CONFIG.welcomeMessage,
       systemPrompt: data.system_prompt || DEFAULT_CONFIG.systemPrompt,
-      primaryColor: DEFAULT_CONFIG.primaryColor,
-      secondaryColor: DEFAULT_CONFIG.secondaryColor,
+      primaryColor: data.primary_color || DEFAULT_CONFIG.primaryColor,
+      secondaryColor: data.secondary_color || DEFAULT_CONFIG.secondaryColor,
+      backgroundColor: data.background_color || DEFAULT_CONFIG.backgroundColor,
       faqKnowledge: data.knowledge_base || DEFAULT_CONFIG.faqKnowledge,
       suggestedQuestions: data.suggested_questions || DEFAULT_CONFIG.suggestedQuestions,
     };
@@ -63,6 +64,9 @@ export async function POST(request: NextRequest) {
         logo_url: config.logo,
         welcome_message: config.welcomeMessage,
         system_prompt: config.systemPrompt,
+        primary_color: config.primaryColor,
+        secondary_color: config.secondaryColor,
+        background_color: config.backgroundColor,
         knowledge_base: config.faqKnowledge,
         suggested_questions: config.suggestedQuestions,
       })

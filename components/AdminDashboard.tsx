@@ -54,6 +54,11 @@ export default function AdminDashboard() {
     input.click();
   };
 
+  const handleSignOut = async () => {
+    await fetch('/api/admin/logout', { method: 'POST' });
+    window.location.href = '/admin/login';
+  };
+
   const updateField = <K extends keyof WidgetConfig>(key: K, value: WidgetConfig[K]) => {
     setLocalConfig((prev) => ({ ...prev, [key]: value }));
   };
@@ -73,10 +78,7 @@ export default function AdminDashboard() {
             </div>
           </div>
           <button
-            onClick={() => {
-              localStorage.removeItem('admin-auth');
-              window.location.reload();
-            }}
+            onClick={handleSignOut}
             className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-50"
           >
             Sign Out
@@ -229,6 +231,24 @@ export default function AdminDashboard() {
                           className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono"
                         />
                       </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Background Color</label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={localConfig.backgroundColor}
+                        onChange={(e) => updateField('backgroundColor', e.target.value)}
+                        className="h-9 w-9 cursor-pointer rounded-lg border border-gray-300"
+                      />
+                      <input
+                        type="text"
+                        value={localConfig.backgroundColor}
+                        onChange={(e) => updateField('backgroundColor', e.target.value)}
+                        className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono"
+                      />
                     </div>
                   </div>
 
