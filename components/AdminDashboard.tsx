@@ -9,10 +9,22 @@ export default function AdminDashboard() {
   const { config, saveConfig, resetConfig } = useConfigStore();
   const [localConfig, setLocalConfig] = useState<WidgetConfig>(config);
   const [saved, setSaved] = useState(false);
-  const [activeTab, setActiveTab] = useState<'general' | 'ai' | 'widget'>('general');
+  const [activeTab, setActiveTab] = useState<'general' | 'ai' | 'widget' | 'admin'>('general');
+  const [adminEmail, setAdminEmail] = useState('');
+  const [adminEmailSaved, setAdminEmailSaved] = useState(false);
+  const [loadingEmail, setLoadingEmail] = useState(false);
 
   useEffect(() => {
     setLocalConfig(config);
+    // Fetch admin email from config API
+    fetch('/api/config')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.admin_email) {
+          setAdminEmail(data.admin_email);
+        }
+      })
+      .catch(console.error);
   }, [config]);
 
   const handleSave = () => {
@@ -54,6 +66,26 @@ export default function AdminDashboard() {
     input.click();
   };
 
+  const handleSaveAdminEmail = async () => {
+    setLoadingEmail(true);
+    try {
+      const adminPassword = localStorage.getItem('admin-password') || '';
+      const res = await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ admin_email: adminEmail, password: adminPassword }),
+      });
+      if (res.ok) {
+        setAdminEmailSaved(true);
+        setTimeout(() => setAdminEmailSaved(false), 2000);
+      }
+    } catch (err) {
+      console.error('Failed to save admin email:', err);
+    } finally {
+      setLoadingEmail(false);
+    }
+  };
+
   const handleSignOut = async () => {
     await fetch('/api/admin/logout', { method: 'POST' });
     window.location.href = '/admin/login';
@@ -92,7 +124,7 @@ export default function AdminDashboard() {
           <div className="lg:col-span-2">
             {/* Tabs */}
             <div className="mb-6 flex gap-1 rounded-xl bg-white p-1 shadow-sm border border-gray-200">
-              {(['general', 'ai', 'widget'] as const).map((tab) => (
+              {(['general', 'ai', 'widget', 'admin'] as const).map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
@@ -102,7 +134,7 @@ export default function AdminDashboard() {
                       : 'text-gray-600 hover:bg-gray-100'
                   }`}
                 >
-                  {tab === 'general' ? 'General' : tab === 'ai' ? 'AI Settings' : 'Widget'}
+                  {tab === 'general' ? 'General' : tab === 'ai' ? 'AI Settings' : tab === 'widget' ? 'Widget' : 'Admin'}
                 </button>
               ))}
             </div>
@@ -267,33 +299,76 @@ export default function AdminDashboard() {
                 </div>
               )}
 
-              {/* Action Buttons */}
-              <div className="mt-6 flex items-center gap-3 border-t border-gray-200 pt-4">
-                <button
-                  onClick={handleSave}
-                  className="rounded-lg bg-blue-600 px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-                >
-                  {saved ? '✓ Saved!' : 'Save Configuration'}
-                </button>
-                <button
-                  onClick={handleExport}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50"
-                >
-                  Export JSON
-                </button>
-                <button
-                  onClick={handleImport}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50"
-                >
-                  Import JSON
-                </button>
-                <button
-                  onClick={resetConfig}
-                  className="ml-auto rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
-                >
-                  Reset Defaults
-                </button>
-              </div>
+              {activeTab === 'admin' && (
+                <div className="space-y-6">
+                  <div>
+                    <h2 className="text-lg font-semibold text-gray-800">Admin Settings</h2>
+                    <p className="mt-1 text-sm text-gray-500">
+                      Configure your admin preferences and notification settings
+                    </p>
+                  </div>
+
+                  <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+                    <h3 className="text-sm font-medium text-gray-700 mb-1">Admin Email for Notifications</h3>
+                    <p className="text-xs text-gray-500 mb-3">
+                      Email notifications for new chat conversations will be sent to this address
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="email"
+                        value={adminEmail}
+                        onChange={(e) => setAdminEmail(e.target.value)}
+                        className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                        placeholder="Enter email for notifications"
+                      />
+                      <button
+                        onClick={handleSaveAdminEmail}
+                        disabled={loadingEmail}
+                        className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50"
+                      >
+                        {loadingEmail ? 'Saving...' : adminEmailSaved ? '✓ Saved!' : 'Save'}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+                    <h3 className="text-sm font-medium text-gray-700 mb-1">Password</h3>
+                    <p className="text-xs text-gray-500">
+                      Your admin password is securely stored in the database. Use the login page to change it.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Action Buttons - only show for config tabs */}
+              {activeTab !== 'admin' && (
+                <div className="mt-6 flex items-center gap-3 border-t border-gray-200 pt-4">
+                  <button
+                    onClick={handleSave}
+                    className="rounded-lg bg-blue-600 px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                  >
+                    {saved ? '✓ Saved!' : 'Save Configuration'}
+                  </button>
+                  <button
+                    onClick={handleExport}
+                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50"
+                  >
+                    Export JSON
+                  </button>
+                  <button
+                    onClick={handleImport}
+                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50"
+                  >
+                    Import JSON
+                  </button>
+                  <button
+                    onClick={resetConfig}
+                    className="ml-auto rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
+                  >
+                    Reset Defaults
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 

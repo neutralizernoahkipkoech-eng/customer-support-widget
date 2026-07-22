@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
+// Supabase URL from env
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 

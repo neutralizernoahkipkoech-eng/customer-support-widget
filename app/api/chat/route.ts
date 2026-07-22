@@ -10,7 +10,7 @@ export async function POST(req: Request) {
     // Fetch configuration from Supabase
     const { data: config, error } = await supabase
       .from('config')
-      .select('system_prompt, knowledge_base')
+      .select('system_prompt, knowledge_base, admin_email')
       .eq('id', 1)
       .single();
 
@@ -94,9 +94,12 @@ export async function POST(req: Request) {
             // Send email notification via Resend (if API key is configured)
             if (resend) {
               try {
+                // Use admin_email from config, fallback to default
+                const adminEmail = config?.admin_email || 'neutralizernoahkipkoech@gmail.com';
+
                 await resend.emails.send({
                   from: 'Chat Widget <onboarding@resend.dev>',
-                  to: 'neutralizernoahkipkoech@gmail.com',
+                  to: adminEmail,
                   subject: `New Chat Conversation - ${new Date().toLocaleString()}`,
                   html: `
                     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">

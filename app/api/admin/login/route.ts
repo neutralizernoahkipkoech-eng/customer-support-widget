@@ -1,19 +1,40 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { supabase } from '@/lib/supabase';
 
 export async function POST(request: NextRequest) {
   try {
     const { password } = await request.json();
-    const adminPassword = process.env.ADMIN_PASSWORD;
 
-    if (!adminPassword) {
-      console.error('ADMIN_PASSWORD environment variable is not set');
+    if (!password) {
       return NextResponse.json(
-        { error: 'Server configuration error' },
-        { status: 500 }
+        { error: 'Password is required' },
+        { status: 400 }
       );
     }
 
-    if (password !== adminPassword) {
+    // First check password from Supabase config table
+    const { data: configData, error: configError } = await supabase
+      .from('config')
+      .select('admin_password')
+      .eq('id', 1)
+      .single();
+
+    let passwordMatch = false;
+
+    // Check Supabase password first
+    if (!configError && configData?.admin_password) {
+      passwordMatch = password === configData.admin_password;
+    }
+
+    // Fallback to env variable if Supabase password is not set
+    if (!passwordMatch) {
+      const envPassword = process.env.ADMIN_PASSWORD;
+      if (envPassword) {
+        passwordMatch = password === envPassword;
+      }
+    }
+
+    if (!passwordMatch) {
       return NextResponse.json(
         { error: 'Invalid password' },
         { status: 401 }

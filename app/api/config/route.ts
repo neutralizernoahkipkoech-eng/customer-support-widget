@@ -29,7 +29,11 @@ export async function GET() {
       suggestedQuestions: data.suggested_questions || DEFAULT_CONFIG.suggestedQuestions,
     };
 
-    return NextResponse.json({ config });
+    return NextResponse.json({
+      config,
+      admin_email: data.admin_email || null,
+      has_admin_password: !!data.admin_password,
+    });
   } catch (error) {
     console.error('Config GET error:', error);
     return NextResponse.json({ config: { ...DEFAULT_CONFIG } });
@@ -38,39 +42,65 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    const { config, password } = await request.json();
+    const { config, password, admin_email } = await request.json();
 
-    // Simple password protection
-    const adminPassword = process.env.ADMIN_PASSWORD;
-    if (password !== adminPassword) {
+    // Check password: try env var first, then Supabase
+    let authorized = false;
+    const envPassword = process.env.ADMIN_PASSWORD;
+
+    if (envPassword && password === envPassword) {
+      authorized = true;
+    }
+
+    if (!authorized) {
+      const { data: configData } = await supabase
+        .from('config')
+        .select('admin_password')
+        .eq('id', 1)
+        .single();
+
+      if (configData?.admin_password && password === configData.admin_password) {
+        authorized = true;
+      }
+    }
+
+    if (!authorized) {
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }
       );
     }
 
-    if (!config) {
-      return NextResponse.json(
-        { error: 'Config is required' },
-        { status: 400 }
-      );
+    // Build update object
+    const updateData: Record<string, any> = {};
+
+    if (config) {
+      updateData.business_name = config.businessName;
+      updateData.logo_url = config.logo;
+      updateData.welcome_message = config.welcomeMessage;
+      updateData.system_prompt = config.systemPrompt;
+      updateData.primary_color = config.primaryColor;
+      updateData.secondary_color = config.secondaryColor;
+      updateData.background_color = config.backgroundColor;
+      updateData.knowledge_base = config.faqKnowledge;
+      updateData.suggested_questions = config.suggestedQuestions;
     }
 
-    // Map WidgetConfig format to database columns
+    if (admin_email !== undefined) {
+      updateData.admin_email = admin_email;
+    }
+
+    // If nothing to update, return
+    if (Object.keys(updateData).length === 0) {
+      return NextResponse.json({ success: true });
+    }
+
     const { error } = await supabase
       .from('config')
-      .update({
-        business_name: config.businessName,
-        logo_url: config.logo,
-        welcome_message: config.welcomeMessage,
-        system_prompt: config.systemPrompt,
-        primary_color: config.primaryColor,
-        secondary_color: config.secondaryColor,
-        background_color: config.backgroundColor,
-        knowledge_base: config.faqKnowledge,
-        suggested_questions: config.suggestedQuestions,
-      })
-      .eq('id', 1);
+      .upsert(
+        { id: 1, ...updateData },
+        { onConflict: 'id' }
+      );
 
     if (error) {
       console.error('Supabase update error:', error);
@@ -80,7 +110,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    return NextResponse.json({ config, success: true });
+    return NextResponse.json({ config, admin_email, success: true });
   } catch (error) {
     console.error('Config API error:', error);
     return NextResponse.json(
