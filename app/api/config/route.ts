@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { createServerClient } from '@supabase/ssr';
 import { WidgetConfig, DEFAULT_CONFIG } from '@/lib/types';
-import { supabase } from '@/lib/supabase';
 
 export async function GET() {
   try {
+    const { createClient } = await import('@/lib/supabase-server');
+    const supabase = await createClient();
+
     const { data, error } = await supabase
       .from('config')
       .select('*')
@@ -12,11 +15,9 @@ export async function GET() {
 
     if (error) {
       console.error('Supabase config fetch error:', error);
-      // Return default config if nothing in DB yet
       return NextResponse.json({ config: { ...DEFAULT_CONFIG } });
     }
 
-    // Map database columns to WidgetConfig format
     const config: WidgetConfig = {
       businessName: data.business_name || DEFAULT_CONFIG.businessName,
       logo: data.logo_url || DEFAULT_CONFIG.logo,
@@ -32,7 +33,6 @@ export async function GET() {
     return NextResponse.json({
       config,
       admin_email: data.admin_email || null,
-      has_admin_password: !!data.admin_password,
     });
   } catch (error) {
     console.error('Config GET error:', error);
@@ -42,34 +42,20 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    const { config, password, admin_email } = await request.json();
+    const { createClient } = await import('@/lib/supabase-server');
+    const supabase = await createClient();
 
-    // Check password: try env var first, then Supabase
-    let authorized = false;
-    const envPassword = process.env.ADMIN_PASSWORD;
+    // Verify the user is authenticated via Supabase Auth session
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
 
-    if (envPassword && password === envPassword) {
-      authorized = true;
-    }
-
-    if (!authorized) {
-      const { data: configData } = await supabase
-        .from('config')
-        .select('admin_password')
-        .eq('id', 1)
-        .single();
-
-      if (configData?.admin_password && password === configData.admin_password) {
-        authorized = true;
-      }
-    }
-
-    if (!authorized) {
+    if (authError || !user) {
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }
       );
     }
+
+    const { config, admin_email } = await request.json();
 
     // Build update object
     const updateData: Record<string, any> = {};

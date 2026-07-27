@@ -1,11 +1,14 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useConfigStore } from '@/lib/store';
 import { WidgetConfig } from '@/lib/types';
+import { createClient } from '@/lib/supabase-client';
 import WidgetPreview from './WidgetPreview';
 
 export default function AdminDashboard() {
+  const router = useRouter();
   const { config, saveConfig, resetConfig } = useConfigStore();
   const [localConfig, setLocalConfig] = useState<WidgetConfig>(config);
   const [saved, setSaved] = useState(false);
@@ -13,7 +16,6 @@ export default function AdminDashboard() {
   const [adminEmail, setAdminEmail] = useState('');
   const [adminEmailSaved, setAdminEmailSaved] = useState(false);
   const [loadingEmail, setLoadingEmail] = useState(false);
-
   useEffect(() => {
     setLocalConfig(config);
     // Fetch admin email from config API
@@ -69,11 +71,10 @@ export default function AdminDashboard() {
   const handleSaveAdminEmail = async () => {
     setLoadingEmail(true);
     try {
-      const adminPassword = localStorage.getItem('admin-password') || '';
       const res = await fetch('/api/config', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ admin_email: adminEmail, password: adminPassword }),
+        body: JSON.stringify({ admin_email: adminEmail }),
       });
       if (res.ok) {
         setAdminEmailSaved(true);
@@ -87,8 +88,10 @@ export default function AdminDashboard() {
   };
 
   const handleSignOut = async () => {
-    await fetch('/api/admin/logout', { method: 'POST' });
-    window.location.href = '/admin/login';
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.push('/admin/login');
+    router.refresh();
   };
 
   const updateField = <K extends keyof WidgetConfig>(key: K, value: WidgetConfig[K]) => {
@@ -320,6 +323,12 @@ export default function AdminDashboard() {
                         onChange={(e) => setAdminEmail(e.target.value)}
                         className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                         placeholder="Enter email for notifications"
+                        name="cs_widget_admin"
+                        id="admin-email-174049"
+                        autoComplete="off"
+                        autoCapitalize="off"
+                        autoCorrect="off"
+                        spellCheck="false"
                       />
                       <button
                         onClick={handleSaveAdminEmail}
