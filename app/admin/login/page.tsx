@@ -112,6 +112,7 @@ function AdminLoginForm() {
               </label>
               <input
                 id="email"
+                name="email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -131,6 +132,7 @@ function AdminLoginForm() {
               </label>
               <input
                 id="password"
+                name="password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -183,6 +185,7 @@ function AdminLoginForm() {
               </label>
               <input
                 id="signup-email"
+                name="signup-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -202,6 +205,7 @@ function AdminLoginForm() {
               </label>
               <input
                 id="signup-password"
+                name="signup-password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -218,6 +222,7 @@ function AdminLoginForm() {
               </label>
               <input
                 id="signup-confirm"
+                name="signup-confirm"
                 type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
@@ -273,6 +278,7 @@ function AdminLoginForm() {
               </label>
               <input
                 id="reset-email"
+                name="reset-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
