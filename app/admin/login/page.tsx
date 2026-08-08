@@ -1,5 +1,8 @@
 'use client';
 
+// FORCE REBUILD: Full login page with email + password fields
+// This comment ensures Vercel detects a real change and rebuilds from scratch.
+
 import { Suspense, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase-client';
@@ -7,6 +10,7 @@ import { createClient } from '@/lib/supabase-client';
 type AuthView = 'login' | 'signup' | 'forgot';
 
 function AdminLoginForm() {
+  console.log('[AdminLogin] Rendering login form with email + password fields');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -338,7 +342,7 @@ function AdminLoginForm() {
 
           {view === 'login' && (
             <>
-              <h1 className="text-xl font-bold text-gray-800">Admin Login</h1>
+              <h1 className="text-xl font-bold text-gray-800">Admin Login 🔐</h1>
               <p className="mt-1 text-sm text-gray-500">
                 Sign in to manage your widget
               </p>
