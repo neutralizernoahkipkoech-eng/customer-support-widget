@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <defs>
+    <linearGradient id="bg4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#1f2937"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f9fafb"/>
+    </linearGradient>
+    <linearGradient id="bar1" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="400" rx="20" fill="url(#bg4)"/>
+  <circle cx="540" cy="60" r="100" fill="#ffffff" opacity="0.04"/>
+  <circle cx="60" cy="340" r="120" fill="#ffffff" opacity="0.04"/>
+
+  <!-- Sidebar -->
+  <g transform="translate(30,40)">
+    <rect x="0" y="0" width="180" height="320" rx="12" fill="#111827" stroke="#1f2937"/>
+    <!-- Sidebar header -->
+    <rect x="0" y="0" width="180" height="56" rx="12" fill="#111827"/>
+    <rect x="0" y="44" width="180" height="12" fill="#111827"/>
+    <rect x="14" y="15" width="32" height="32" rx="8" fill="#3b82f6"/>
+    <text x="26" y="38" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#ffffff">CS</text>
+    <text x="54" y="30" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#e5e7eb">Dashboard</text>
+    <text x="54" y="44" font-family="Arial, sans-serif" font-size="9" fill="#6b7280">Admin Panel</text>
+
+    <!-- Nav items -->
+    <g font-family="Arial, sans-serif" font-size="11">
+      <!-- Active item -->
+      <rect x="10" y="70" width="160" height="34" rx="8" fill="#2563eb"/>
+      <path d="M0 70h4v34h-4z" fill="#60a5fa"/>
+      <circle cx="30" cy="87" r="6" fill="#3b82f6"/>
+      <path d="M21 87h18M21 91h14M21 83h14" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+      <text x="46" y="90" fill="#ffffff">Overview</text>
+
+      <rect x="10" y="112" width="160" height="34" rx="8" fill="none"/>
+      <circle cx="30" cy="129" r="6" fill="#374151"/>
+      <path d="M25 129h10M26 125a2 2 0 00-2 2v4h12v-4a2 2 0 00-2-2h-1v-1a4 4 0 00-8 0v1z" fill="#9ca3af"/>
+      <text x="46" y="132" fill="#9ca3af">Widget</text>
+
+      <rect x="10" y="154" width="160" height="34" rx="8" fill="none"/>
+      <circle cx="30" cy="171" r="6" fill="#374151"/>
+      <path d="M24 171h12M28 165v12M32 165v12M27 173l6-8M27 169l6 8" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+      <text x="46" y="174" fill="#9ca3af">Analytics</text>
+
+      <rect x="10" y="196" width="160" height="34" rx="8" fill="none"/>
+      <circle cx="30" cy="213" r="6" fill="#374151"/>
+      <path d="M22 218c0-4 3-6 8-6s8 2 8 6M30 210a3.5 3.5 0 100-7 3.5 3.5 0 000 7z" fill="#9ca3af"/>
+      <text x="46" y="216" fill="#9ca3af">Users</text>
+
+      <rect x="10" y="238" width="160" height="34" rx="8" fill="none"/>
+      <circle cx="30" cy="255" r="6" fill="#374151"/>
+      <path d="M22 257a8 8 0 0116 0M30 246a3 3 0 100-6 3 3 0 000 6z" fill="none" stroke="#9ca3af" stroke-width="2"/>
+      <text x="46" y="258" fill="#9ca3af">Logout</text>
+    </g>
+  </g>
+
+  <!-- Main panel -->
+  <g transform="translate(230,40)">
+    <rect x="0" y="0" width="340" height="320" rx="12" fill="url(#panel)" stroke="#e5e7eb"/>
+
+    <!-- Top bar -->
+    <rect x="0" y="0" width="340" height="42" rx="12" fill="#ffffff"/>
+    <rect x="0" y="30" width="340" height="12" fill="#ffffff"/>
+    <text x="20" y="26" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#1f2937">Overview</text>
+    <!-- Search -->
+    <rect x="180" y="10" width="100" height="22" rx="6" fill="#f3f4f6"/>
+    <text x="192" y="25" font-family="Arial, sans-serif" font-size="10" fill="#9ca3af">Search...</text>
+    <circle cx="296" cy="21" r="7" fill="#e5e7eb"/>
+    <circle cx="294" cy="19" r="4" fill="#9ca3af"/>
+
+    <!-- Stat cards -->
+    <g>
+      <rect x="14" y="52" width="100" height="62" rx="8" fill="#eff6ff"/>
+      <text x="24" y="70" font-family="Arial, sans-serif" font-size="10" fill="#3b82f6">Conversations</text>
+      <text x="24" y="94" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#1e40af">1,284</text>
+      <path d="M84 84l8-8 8 8" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round"/>
+      <text x="94" y="88" font-family="Arial, sans-serif" font-size="9" fill="#22c55e">+12%</text>
+
+      <rect x="122" y="52" width="100" height="62" rx="8" fill="#f0fdf4"/>
+      <text x="132" y="70" font-family="Arial, sans-serif" font-size="10" fill="#22c55e">Resolution</text>
+      <text x="132" y="94" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#166534">94.2%</text>
+      <path d="M192 84l8-8 8 8" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round"/>
+
+      <rect x="230" y="52" width="100" height="62" rx="8" fill="#fefce8"/>
+      <text x="240" y="70" font-family="Arial, sans-serif" font-size="10" fill="#f59e0b">Avg. Response</text>
+      <text x="240" y="94" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#92400e">1.4s</text>
+      <path d="M300 84l8-8 8 8" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round"/>
+    </g>
+
+    <!-- Chart area -->
+    <rect x="14" y="126" width="202" height="178" rx="8" fill="#f9fafb"/>
+    <text x="24" y="144" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#374151">Activity</text>
+    <!-- Chart bars -->
+    <g>
+      <rect x="30" y="245" width="16" height="22" rx="3" fill="url(#bar1)"/>
+      <rect x="54" y="235" width="16" height="32" rx="3" fill="url(#bar1)"/>
+      <rect x="78" y="250" width="16" height="17" rx="3" fill="#93c5fd"/>
+      <rect x="102" y="228" width="16" height="39" rx="3" fill="url(#bar1)"/>
+      <rect x="126" y="218" width="16" height="49" rx="3" fill="#93c5fd"/>
+      <rect x="150" y="222" width="16" height="45" rx="3" fill="url(#bar1)"/>
+      <rect x="174" y="208" width="16" height="59" rx="3" fill="#93c5fd"/>
+      <!-- Grid lines -->
+      <line x1="20" y1="210" x2="198" y2="210" stroke="#e5e7eb" stroke-width="1"/>
+      <line x1="20" y1="225" x2="198" y2="225" stroke="#e5e7eb" stroke-width="1"/>
+      <line x1="20" y1="240" x2="198" y2="240" stroke="#e5e7eb" stroke-width="1"/>
+      <line x1="20" y1="255" x2="198" y2="255" stroke="#e5e7eb" stroke-width="1"/>
+      <line x1="20" y1="270" x2="198" y2="270" stroke="#e5e7eb" stroke-width="1"/>
+      <line x1="20" y1="285" x2="198" y2="285" stroke="#e5e7eb" stroke-width="1"/>
+    </g>
+
+    <!-- Donut chart -->
+    <g transform="translate(272,140)">
+      <circle r="38" fill="none" stroke="#e5e7eb" stroke-width="14"/>
+      <circle r="38" fill="none" stroke="#3b82f6" stroke-width="14" stroke-dasharray="180 240" transform="rotate(-90)"/>
+      <circle r="38" fill="none" stroke="#f59e0b" stroke-width="14" stroke-dasharray="28 392" transform="rotate(90)"/>
+      <text y="4" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#1f2937">86%</text>
+      <text y="18" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#6b7280">Satisfaction</text>
+    </g>
+    <!-- Legend -->
+    <g font-family="Arial, sans-serif" font-size="9" fill="#6b7280">
+      <circle cx="240" cy="240" r="4" fill="#3b82f6"/>
+      <text x="248" y="244">Resolved</text>
+      <circle cx="240" cy="256" r="4" fill="#f59e0b"/>
+      <text x="248" y="260">Open</text>
+    </g>
+  </g>
+</svg>

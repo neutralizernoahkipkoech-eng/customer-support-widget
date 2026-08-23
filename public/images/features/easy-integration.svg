@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <defs>
+    <linearGradient id="bg6" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#065f46"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="code" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="400" rx="20" fill="url(#bg6)"/>
+  <circle cx="80" cy="60" r="90" fill="#ffffff" opacity="0.05"/>
+  <circle cx="540" cy="340" r="110" fill="#ffffff" opacity="0.05"/>
+
+  <!-- Code editor window -->
+  <g transform="translate(90,55)">
+    <!-- Window -->
+    <rect x="0" y="0" width="420" height="220" rx="12" fill="url(#code)" stroke="#475569" stroke-width="2"/>
+    <!-- Title bar -->
+    <rect x="0" y="0" width="420" height="36" rx="12" fill="#334155"/>
+    <rect x="0" y="24" width="420" height="12" fill="#334155"/>
+    <circle cx="16" cy="18" r="5" fill="#ef4444"/>
+    <circle cx="32" cy="18" r="5" fill="#fbbf24"/>
+    <circle cx="48" cy="18" r="5" fill="#22c55e"/>
+    <text x="180" y="24" font-family="Arial, sans-serif" font-size="11" fill="#94a3b8">widget.js</text>
+
+    <!-- Code lines -->
+    <g font-family="Consolas, monospace" font-size="12">
+      <text x="16" y="58" fill="#22d3ee"><</text><text x="29" y="58" fill="#c084fc">script</text><text x="62" y="58" fill="#22d3ee">></text>
+      <text x="32" y="78" fill="#f472b6">window.widgetConfig</text><text x="150" y="78" fill="#e2e8f0"> = {</text>
+      <text x="48" y="94" fill="#a5b4fc">businessName</text><text x="140" y="94" fill="#64748b">:</text><text x="152" y="94" fill="#34d399">"Acme Inc"</text><text x="198" y="94" fill="#e2e8f0">,</text>
+      <text x="48" y="110" fill="#a5b4fc">primaryColor</text><text x="136" y="110" fill="#64748b">:</text><text x="148" y="110" fill="#34d399">"#3B82F6"</text><text x="195" y="110" fill="#e2e8f0">,</text>
+      <text x="48" y="126" fill="#a5b4fc">welcomeMessage</text><text x="152" y="126" fill="#64748b">:</text><text x="164" y="126" fill="#34d399">"Hello 👋"</text><text x="205" y="126" fill="#e2e8f0">,</text>
+      <text x="32" y="142" fill="#e2e8f0">}</text>
+      <text x="16" y="158" fill="#22d3ee"></</text><text x="29" y="158" fill="#c084fc">script</text><text x="62" y="158" fill="#22d3ee">></text>
+      <text x="16" y="178" fill="#22d3ee"><</text><text x="29" y="178" fill="#c084fc">script</text><text x="52" y="178" fill="#64748b">src=</text><text x="74" y="178" fill="#34d399">"https://your-site.com/widget.js"</text><text x="186" y="178" fill="#22d3ee">></</text><text x="212" y="178" fill="#c084fc">script</text><text x="235" y="178" fill="#22d3ee">></text>
+    </g>
+  </g>
+
+  <!-- Floating website card -->
+  <g transform="translate(520,90)">
+    <rect x="-70" y="0" width="140" height="90" rx="8" fill="#ffffff"/>
+    <!-- Browser dots -->
+    <circle cx="-54" cy="14" r="4" fill="#ef4444"/>
+    <circle cx="-40" cy="14" r="4" fill="#fbbf24"/>
+    <circle cx="-26" cy="14" r="4" fill="#22c55e"/>
+    <!-- URL bar -->
+    <rect x="-54" y="26" width="108" height="12" rx="4" fill="#f3f4f6"/>
+    <!-- Chat bubble indicator -->
+    <circle cx="52" cy="62" r="16" fill="#3b82f6"/>
+    <path d="M52 50a12 12 0 00-12 12c0 3.4 1.4 6.5 3.7 8.7L40 80l7.2-3c1.5.4 3.1.6 4.8.6a12 12 0 000-24z" fill="#ffffff" opacity="0.9"/>
+  </g>
+
+  <!-- Connection dots -->
+  <g fill="#fbbf24">
+    <circle cx="420" cy="120" r="4"/>
+    <circle cx="445" cy="130" r="3" opacity="0.7"/>
+    <circle cx="465" cy="138" r="2.5" opacity="0.4"/>
+  </g>
+
+  <!-- Plug icon -->
+  <g transform="translate(150,310)">
+    <rect x="-6" y="-2" width="12" height="34" rx="4" fill="#fbbf24"/>
+    <rect x="-10" y="32" width="20" height="8" rx="2" fill="#fbbf24"/>
+    <rect x="-18" y="14" width="14" height="18" rx="3" fill="#f59e0b"/>
+    <rect x="4" y="14" width="14" height="18" rx="3" fill="#f59e0b"/>
+  </g>
+
+  <!-- Checkmark badge -->
+  <g transform="translate(450,300)">
+    <circle r="26" fill="#34d399"/>
+    <path d="M-9 1l7 7 14-16" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Sparkles -->
+  <path d="M60 270l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fbbf24" opacity="0.8"/>
+  <path d="M540 250l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#ffffff" opacity="0.6"/>
+  <circle cx="95" cy="300" r="3" fill="#a7f3d0" opacity="0.5"/>
+</svg>

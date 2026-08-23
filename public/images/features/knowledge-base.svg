@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <defs>
+    <linearGradient id="bg5" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#374151"/>
+      <stop offset="100%" stop-color="#4b5563"/>
+    </linearGradient>
+    <linearGradient id="book" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f3f4f6"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="400" rx="20" fill="url(#bg5)"/>
+  <circle cx="520" cy="40" r="80" fill="#ffffff" opacity="0.04"/>
+  <circle cx="60" cy="360" r="100" fill="#ffffff" opacity="0.04"/>
+
+  <!-- Open book -->
+  <g transform="translate(100,80)">
+    <!-- Book shadow -->
+    <ellipse cx="200" cy="255" rx="210" ry="16" fill="#000000" opacity="0.15"/>
+    <!-- Left page -->
+    <path d="M200 30 L200 230 L60 210 L60 25 Z" fill="url(#book)" stroke="#d1d5db" stroke-width="2"/>
+    <path d="M200 30 L200 230 L200 25 Z" fill="#f9fafb"/>
+    <!-- Right page -->
+    <path d="M200 30 L200 230 L340 210 L340 25 Z" fill="url(#book)" stroke="#d1d5db" stroke-width="2"/>
+    <path d="M200 30 L200 230 L200 25 Z" fill="#f9fafb"/>
+    <!-- Spine -->
+    <path d="M200 25 L200 235" stroke="#d1d5db" stroke-width="3"/>
+
+    <!-- Left page content - FAQ -->
+    <g font-family="Arial, sans-serif">
+      <rect x="80" y="50" width="96" height="10" rx="3" fill="#3b82f6"/>
+      <rect x="80" y="70" width="78" height="10" rx="3" fill="#9ca3af"/>
+      <rect x="80" y="88" width="90" height="10" rx="3" fill="#d1d5db"/>
+      <rect x="80" y="112" width="96" height="10" rx="3" fill="#3b82f6"/>
+      <rect x="80" y="132" width="70" height="10" rx="3" fill="#9ca3af"/>
+      <rect x="80" y="150" width="85" height="10" rx="3" fill="#d1d5db"/>
+      <rect x="80" y="174" width="96" height="10" rx="3" fill="#3b82f6"/>
+      <rect x="80" y="194" width="82" height="10" rx="3" fill="#d1d5db"/>
+    </g>
+
+    <!-- Right page content -->
+    <g font-family="Arial, sans-serif">
+      <rect x="220" y="50" width="90" height="10" rx="3" fill="#8b5cf6"/>
+      <rect x="220" y="70" width="74" height="10" rx="3" fill="#9ca3af"/>
+      <rect x="220" y="88" width="86" height="10" rx="3" fill="#d1d5db"/>
+      <rect x="220" y="112" width="90" height="10" rx="3" fill="#8b5cf6"/>
+      <rect x="220" y="132" width="70" height="10" rx="3" fill="#9ca3af"/>
+      <rect x="220" y="150" width="82" height="10" rx="3" fill="#d1d5db"/>
+      <rect x="220" y="174" width="90" height="10" rx="3" fill="#8b5cf6"/>
+    </g>
+
+    <!-- Bookmark -->
+    <path d="M190 25 L190 55 L180 47 L170 55 L170 25 Z" fill="#ef4444"/>
+  </g>
+
+  <!-- Floating cards with Q&A -->
+  <g font-family="Arial, sans-serif">
+    <!-- Card 1 -->
+    <g transform="translate(430,90)">
+      <rect x="0" y="0" width="130" height="80" rx="10" fill="#ffffff" shadow="0 8 24 rgba(0,0,0,0.2)"/>
+      <text x="14" y="22" font-size="10" font-weight="bold" fill="#6d28d9">Q: What are your hours?</text>
+      <text x="14" y="42" font-size="9" fill="#6b7280">A: Mon-Fri 9am-5pm...</text>
+      <rect x="14" y="54" width="80" height="6" rx="3" fill="#e5e7eb"/>
+      <rect x="14" y="64" width="58" height="6" rx="3" fill="#e5e7eb"/>
+    </g>
+
+    <!-- Card 2 -->
+    <g transform="translate(30,300)">
+      <rect x="0" y="0" width="120" height="70" rx="10" fill="#ffffff"/>
+      <text x="12" y="20" font-size="10" font-weight="bold" fill="#0369a1">Q: Shipping info?</text>
+      <text x="12" y="38" font-size="9" fill="#6b7280">A: Free over $50...</text>
+      <rect x="12" y="50" width="70" height="6" rx="3" fill="#e5e7eb"/>
+    </g>
+
+    <!-- Card 3 -->
+    <g transform="translate(460,300)">
+      <rect x="0" y="0" width="110" height="70" rx="10" fill="#ffffff"/>
+      <text x="10" y="20" font-size="10" font-weight="bold" fill="#b45309">Q: Returns?</text>
+      <text x="10" y="38" font-size="9" fill="#6b7280">A: 30-day policy...</text>
+      <rect x="10" y="50" width="65" height="6" rx="3" fill="#e5e5eb"/>
+    </g>
+  </g>
+
+  <!-- Magnifying glass -->
+  <g transform="translate(530,220)">
+    <circle r="28" fill="none" stroke="#93c5fd" stroke-width="5"/>
+    <line x1="20" y1="20" x2="42" y2="42" stroke="#93c5fd" stroke-width="6" stroke-linecap="round"/>
+    <circle r="28" fill="#ffffff" opacity="0.1"/>
+  </g>
+
+  <!-- Search sparkles -->
+  <path d="M140 35l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fbbf24" opacity="0.7"/>
+  <path d="M470 60l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#34d399" opacity="0.7"/>
+  <circle cx="150" cy="290" r="4" fill="#a78bfa" opacity="0.5"/>
+</svg>

@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <defs>
+    <linearGradient id="bg7" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c2d12"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="codeWin" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="widgetCard" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f9fafb"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="400" rx="20" fill="url(#bg7)"/>
+  <circle cx="80" cy="60" r="90" fill="#ffffff" opacity="0.06"/>
+  <circle cx="540" cy="340" r="110" fill="#ffffff" opacity="0.06"/>
+
+  <!-- Code editor window -->
+  <g transform="translate(70,50)">
+    <rect x="0" y="0" width="300" height="240" rx="12" fill="url(#codeWin)" stroke="#475569" stroke-width="2"/>
+    <!-- Title bar -->
+    <rect x="0" y="0" width="300" height="34" rx="12" fill="#334155"/>
+    <rect x="0" y="22" width="300" height="12" fill="#334155"/>
+    <circle cx="16" cy="17" r="5" fill="#ef4444"/>
+    <circle cx="32" cy="17" r="5" fill="#fbbf24"/>
+    <circle cx="48" cy="17" r="5" fill="#22c55e"/>
+    <text x="120" y="22" font-family="Arial, sans-serif" font-size="11" fill="#94a3b8">embed.html</text>
+
+    <!-- Code lines -->
+    <g font-family="Consolas, monospace" font-size="11">
+      <text x="14" y="54" fill="#22d3ee"><</text><text x="26" y="54" fill="#c084fc">body</text><text x="52" y="54" fill="#22d3ee">></text>
+      <text x="28" y="72" fill="#f472b6"><div</text><text x="62" y="72" fill="#a5b4fc">id</text><text x="76" y="72" fill="#64748b">=</text><text x="84" y="72" fill="#34d399">"app"</text><text x="102" y="72" fill="#f472b6">></text><text x="112" y="72" fill="#22d3ee"></</text><text x="124" y="72" fill="#f472b6">div</text><text x="136" y="72" fill="#22d3ee">></text>
+      <text x="28" y="90" fill="#f472b6"><script</text><text x="70" y="90" fill="#a5b4fc">src</text><text x="84" y="90" fill="#64748b">=</text><text x="92" y="90" fill="#34d399">"widget.js"</text><text x="130" y="90" fill="#f472b6">></text><text x="140" y="90" fill="#22d3ee"></</text><text x="152" y="90" fill="#f472b6">script</text><text x="164" y="90" fill="#22d3ee">></text>
+      <text x="14" y="108" fill="#22d3ee"></</text><text x="26" y="108" fill="#c084fc">body</text><text x="52" y="108" fill="#22d3ee">></text>
+      <!-- Comment -->
+      <text x="14" y="130" fill="#64748b">// One line to embed</text>
+      <text x="14" y="148" fill="#64748b">// Zero config needed</text>
+    </g>
+  </g>
+
+  <!-- Floating website card -->
+  <g transform="translate(430,70)">
+    <rect x="-80" y="0" width="160" height="110" rx="10" fill="#ffffff"/>
+    <!-- Browser dots -->
+    <circle cx="-62" cy="16" r="4" fill="#ef4444"/>
+    <circle cx="-48" cy="16" r="4" fill="#fbbf24"/>
+    <circle cx="-34" cy="16" r="4" fill="#22c55e"/>
+    <!-- URL bar -->
+    <rect x="-62" y="30" width="124" height="14" rx="4" fill="#f3f4f6"/>
+    <text x="-52" y="41" font-family="Arial, sans-serif" font-size="9" fill="#9ca3af">your-website.com</text>
+    <!-- Page content lines -->
+    <rect x="-62" y="54" width="80" height="8" rx="3" fill="#e5e7eb"/>
+    <rect x="-62" y="68" width="100" height="6" rx="3" fill="#f3f4f6"/>
+    <rect x="-62" y="78" width="90" height="6" rx="3" fill="#f3f4f6"/>
+    <rect x="-62" y="88" width="70" height="6" rx="3" fill="#f3f4f6"/>
+  </g>
+
+  <!-- Widget chat bubble being embedded -->
+  <g transform="translate(430,210)">
+    <rect x="-45" y="0" width="90" height="60" rx="12" fill="url(#widgetCard)" stroke="#e5e7eb"/>
+    <!-- Widget header -->
+    <rect x="-45" y="0" width="90" height="22" rx="12" fill="#f59e0b"/>
+    <rect x="-45" y="12" width="90" height="10" fill="#f59e0b"/>
+    <circle cx="-34" cy="11" r="6" fill="#ffffff"/>
+    <text x="-26" y="14" font-family="Arial, sans-serif" font-size="8" fill="#ffffff" font-weight="bold">Support</text>
+    <!-- Chat bubble -->
+    <rect x="-34" y="30" width="68" height="18" rx="6" fill="#fef3c7"/>
+    <text x="-26" y="43" font-family="Arial, sans-serif" font-size="8" fill="#92400e">Hi! How can we help?</text>
+  </g>
+
+  <!-- Plug icon connecting code to widget -->
+  <g transform="translate(370,180)">
+    <rect x="-5" y="-20" width="10" height="30" rx="3" fill="#fbbf24"/>
+    <rect x="-9" y="10" width="18" height="7" rx="2" fill="#fbbf24"/>
+    <rect x="-16" y="-4" width="12" height="16" rx="3" fill="#f59e0b"/>
+    <rect x="4" y="-4" width="12" height="16" rx="3" fill="#f59e0b"/>
+  </g>
+
+  <!-- Puzzle piece -->
+  <g transform="translate(180,310)">
+    <path d="M-20 0h14a6 6 0 010 12h-14v-12z" fill="#fbbf24"/>
+    <path d="M-20 12h40v-12h-14a6 6 0 01-12 0h-14v12z" fill="#f59e0b"/>
+    <path d="M20 0v12h14a6 6 0 010-12h-14z" fill="#fbbf24"/>
+    <path d="M-20 12v14h14a6 6 0 010-12h-14z" fill="#f59e0b"/>
+    <path d="M-20 26h40v-14h-14a6 6 0 01-12 0h-14v14z" fill="#fbbf24"/>
+    <path d="M20 26v-14h14a6 6 0 010 12h-14v2z" fill="#f59e0b"/>
+  </g>
+
+  <!-- Checkmark badge -->
+  <g transform="translate(520,300)">
+    <circle r="26" fill="#34d399"/>
+    <path d="M-9 1l7 7 14-16" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Sparkles -->
+  <path d="M60 270l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fbbf24" opacity="0.8"/>
+  <path d="M540 250l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#ffffff" opacity="0.6"/>
+  <circle cx="95" cy="300" r="3" fill="#fef3c7" opacity="0.5"/>
+  <circle cx="480" cy="180" r="3" fill="#fbbf24" opacity="0.6"/>
+</svg>

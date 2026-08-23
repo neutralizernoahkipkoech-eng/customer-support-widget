@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import EmbeddedChat from '@/components/EmbeddedChat';
 
 export default function HomePage() {
@@ -16,7 +17,7 @@ export default function HomePage() {
               <span className="text-lg font-semibold">Customer Support Widget</span>
             </div>
             <a
-              href="/admin"
+              href="/admin/dashboard"
               className="rounded-lg bg-white/10 px-4 py-2 text-sm font-medium backdrop-blur-sm transition-colors hover:bg-white/20"
             >
               Admin Dashboard
@@ -55,45 +56,54 @@ export default function HomePage() {
               {
                 title: 'AI-Powered Responses',
                 description: 'Intelligent conversations powered by Anthropic Claude AI',
-                icon: 'M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.455 2.456L21.75 6l-1.036.259a3.375 3.375 0 00-2.455 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z',
+                image: '/images/features/ai-responses.svg',
               },
               {
                 title: 'Customizable Widget',
                 description: 'Match your brand with custom colors, logo, and messages',
-                icon: 'M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.807-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.108-1.204l-.526-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z',
+                image: '/images/features/customizable-widget.svg',
               },
               {
                 title: 'Real-time Streaming',
                 description: 'Get AI responses streamed in real-time for a smooth experience',
-                icon: 'M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z',
+                image: '/images/features/real-time-streaming.svg',
               },
               {
                 title: 'Admin Dashboard',
                 description: 'Full control over widget configuration and AI personality',
-                icon: 'M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5',
+                image: '/images/features/admin-dashboard.svg',
               },
               {
                 title: 'Knowledge Base',
                 description: 'Upload FAQs and let AI answer from your custom knowledge base',
-                icon: 'M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25',
+                image: '/images/features/knowledge-base.svg',
               },
               {
                 title: 'Easy Embedding',
                 description: 'Add to any website with a simple script tag',
-                icon: 'M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5',
+                image: '/images/features/easy-embedding.svg',
               },
             ].map((feature, index) => (
               <div
                 key={index}
-                className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-all hover:shadow-md"
+                className="group overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl"
               >
-                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d={feature.icon} />
-                  </svg>
+                <div className="relative h-44 w-full overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100">
+                  <Image
+                    src={feature.image}
+                    alt={feature.title}
+                    width={600}
+                    height={400}
+                    unoptimized
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
                 </div>
-                <h3 className="mb-1 text-sm font-semibold text-gray-800">{feature.title}</h3>
-                <p className="text-sm text-gray-500">{feature.description}</p>
+                <div className="p-6">
+                  <h3 className="mb-1 text-sm font-semibold text-gray-800 transition-colors duration-300 group-hover:text-blue-600">
+                    {feature.title}
+                  </h3>
+                  <p className="text-sm text-gray-500">{feature.description}</p>
+                </div>
               </div>
             ))}
           </div>

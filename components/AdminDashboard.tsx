@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useConfigStore } from '@/lib/store';
 import { WidgetConfig } from '@/lib/types';
-import { createClient } from '@/lib/supabase-client';
 import WidgetPreview from './WidgetPreview';
 
 export default function AdminDashboard() {
@@ -88,8 +87,15 @@ export default function AdminDashboard() {
   };
 
   const handleSignOut = async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
+    try {
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'include',
+      });
+    } catch (err) {
+      console.error('[AdminDashboard] Sign out error:', err);
+    }
+    localStorage.removeItem('admin-email');
     router.push('/admin/login');
     router.refresh();
   };
@@ -104,7 +110,7 @@ export default function AdminDashboard() {
       <nav className="border-b border-gray-200 bg-white shadow-sm">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-sm font-bold text-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-sm font-bold text-white transition-all duration-200 hover:scale-105">
               CS
             </div>
             <div>
@@ -114,14 +120,14 @@ export default function AdminDashboard() {
           </div>
           <button
             onClick={handleSignOut}
-            className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-50"
+            className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-600 transition-colors duration-200 hover:bg-blue-50 hover:text-blue-700 active:scale-95"
           >
             Sign Out
           </button>
         </div>
       </nav>
 
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl animate-slide-up px-4 py-6 sm:px-6 lg:px-8">
         <div className="grid gap-6 lg:grid-cols-3">
           {/* Main Form */}
           <div className="lg:col-span-2">
@@ -131,10 +137,10 @@ export default function AdminDashboard() {
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
-                  className={`flex-1 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+                  className={`relative flex-1 rounded-lg px-4 py-2 text-sm font-medium transition-colors duration-200 active:scale-95 ${
                     activeTab === tab
                       ? 'bg-blue-600 text-white shadow-sm'
-                      : 'text-gray-600 hover:bg-gray-100'
+                      : 'text-gray-600 hover:bg-blue-50 hover:text-blue-700'
                   }`}
                 >
                   {tab === 'general' ? 'General' : tab === 'ai' ? 'AI Settings' : tab === 'widget' ? 'Widget' : 'Admin'}
@@ -142,7 +148,7 @@ export default function AdminDashboard() {
               ))}
             </div>
 
-            <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+            <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-shadow duration-300 hover:shadow-md">
               {activeTab === 'general' && (
                 <div className="space-y-4">
                   <h2 className="text-lg font-semibold text-gray-800">General Settings</h2>
@@ -333,7 +339,7 @@ export default function AdminDashboard() {
                       <button
                         onClick={handleSaveAdminEmail}
                         disabled={loadingEmail}
-                        className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50"
+                        className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-blue-700 active:scale-95 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:active:scale-100"
                       >
                         {loadingEmail ? 'Saving...' : adminEmailSaved ? '✓ Saved!' : 'Save'}
                       </button>
@@ -354,25 +360,25 @@ export default function AdminDashboard() {
                 <div className="mt-6 flex items-center gap-3 border-t border-gray-200 pt-4">
                   <button
                     onClick={handleSave}
-                    className="rounded-lg bg-blue-600 px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                    className="rounded-lg bg-blue-600 px-6 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-blue-700 active:scale-95 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                   >
                     {saved ? '✓ Saved!' : 'Save Configuration'}
                   </button>
                   <button
                     onClick={handleExport}
-                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50"
+                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 transition-colors duration-200 hover:bg-blue-50 hover:text-blue-700 active:scale-95"
                   >
                     Export JSON
                   </button>
                   <button
                     onClick={handleImport}
-                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50"
+                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 transition-colors duration-200 hover:bg-blue-50 hover:text-blue-700 active:scale-95"
                   >
                     Import JSON
                   </button>
                   <button
                     onClick={resetConfig}
-                    className="ml-auto rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
+                    className="ml-auto rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-600 transition-colors duration-200 hover:bg-red-50 hover:text-red-700 active:scale-95"
                   >
                     Reset Defaults
                   </button>

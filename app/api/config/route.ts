@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createServerClient } from '@supabase/ssr';
 import { WidgetConfig, DEFAULT_CONFIG } from '@/lib/types';
+import { verifySession, SESSION_COOKIE } from '@/lib/auth';
 
 export async function GET() {
   try {
@@ -42,18 +42,19 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    const { createClient } = await import('@/lib/supabase-server');
-    const supabase = await createClient();
+    // Verify the user is authenticated via the local session cookie
+    const token = request.cookies.get(SESSION_COOKIE)?.value;
+    const session = await verifySession(token);
 
-    // Verify the user is authenticated via Supabase Auth session
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-
-    if (authError || !user) {
+    if (!session) {
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }
       );
     }
+
+    const { createClient } = await import('@/lib/supabase-server');
+    const supabase = await createClient();
 
     const { config, admin_email } = await request.json();
 

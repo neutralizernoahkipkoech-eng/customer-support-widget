@@ -6,6 +6,8 @@ import { resend } from '@/lib/resend';
 export const maxDuration = 30;
 
 export async function POST(req: Request) {
+  console.log('[Chat API] GROQ_API_KEY present:', !!process.env.GROQ_API_KEY);
+  console.log('[Chat API] GROQ_API_KEY value:', process.env.GROQ_API_KEY ? `${process.env.GROQ_API_KEY.substring(0, 10)}...` : 'NOT SET');
   try {
     // Fetch configuration from Supabase
     const { data: config, error } = await supabase
@@ -51,7 +53,7 @@ export async function POST(req: Request) {
       : systemPromptText;
 
     const result = streamText({
-      model: groq('llama-3.1-8b-instant'),
+    model: groq('openai/gpt-oss-20b'),
       messages: formattedMessages,
       system: fullSystemPrompt,
     });
@@ -60,7 +62,6 @@ export async function POST(req: Request) {
     let fullResponse = '';
     const textStream = result.textStream;
     const reader = textStream.getReader();
-    const decoder = new TextDecoder();
 
     const stream = new ReadableStream({
       async start(controller) {

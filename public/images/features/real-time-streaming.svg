@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <defs>
+    <linearGradient id="bg3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0c4a6e"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="400" rx="20" fill="url(#bg3)"/>
+  <circle cx="540" cy="50" r="80" fill="#ffffff" opacity="0.05"/>
+  <circle cx="60" cy="360" r="100" fill="#ffffff" opacity="0.05"/>
+
+  <!-- Streaming monitor -->
+  <g transform="translate(120,50)">
+    <!-- Monitor body -->
+    <rect x="0" y="0" width="360" height="240" rx="12" fill="url(#screen)" stroke="#475569" stroke-width="2"/>
+    <!-- Monitor stand -->
+    <rect x="150" y="240" width="60" height="14" fill="#475569"/>
+    <rect x="120" y="254" width="120" height="10" rx="4" fill="#475569"/>
+    <!-- Top chrome -->
+    <circle cx="28" cy="22" r="5" fill="#ef4444"/>
+    <circle cx="50" cy="22" r="5" fill="#fbbf24"/>
+    <circle cx="72" cy="22" r="5" fill="#22c55e"/>
+
+    <!-- Code/text lines in monitor -->
+    <g opacity="0.9">
+      <rect x="24" y="52" width="80" height="10" rx="3" fill="#3b82f6"/>
+      <rect x="24" y="74" width="140" height="10" rx="3" fill="#475569"/>
+      <rect x="40" y="96" width="200" height="10" rx="3" fill="#38bdf8"/>
+      <rect x="40" y="118" width="120" height="10" rx="3" fill="#475569"/>
+      <rect x="56" y="140" width="170" height="10" rx="3" fill="#a78bfa"/>
+      <rect x="24" y="170" width="90" height="10" rx="3" fill="#475569"/>
+    </g>
+  </g>
+
+  <!-- Streaming packets flying right -->
+  <g transform="translate(480,100)">
+    <!-- Packet 1 -->
+    <rect x="-14" y="0" width="28" height="18" rx="4" fill="#ffffff" opacity="0.9"/>
+    <path d="M0 -6l8 8-8 8-8-8z" fill="#ffffff" opacity="0.9"/>
+    <path d="M0 -3l5 5-5 5-5-5z" fill="#3b82f6"/>
+
+    <!-- Packet 2 -->
+    <rect x="-14" y="45" width="28" height="18" rx="4" fill="#ffffff" opacity="0.6"/>
+    <path d="M0 39l8 8-8 8-8-8z" fill="#ffffff" opacity="0.6"/>
+    <path d="M0 42l5 5-5 5-5-5z" fill="#a78bfa"/>
+
+    <!-- Packet 3 -->
+    <rect x="-14" y="90" width="28" height="18" rx="4" fill="#ffffff" opacity="0.3"/>
+    <path d="M0 84l8 8-8 8-8-8z" fill="#ffffff" opacity="0.3"/>
+    <path d="M0 87l5 5-5 5-5-5z" fill="#fbbf24"/>
+  </g>
+
+  <!-- Speed lines -->
+  <g stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.4">
+    <line x1="360" y1="115" x2="390" y2="115"/>
+    <line x1="380" y1="140" x2="420" y2="140"/>
+    <line x1="360" y1="165" x2="395" y2="165"/>
+    <line x1="380" y1="190" x2="410" y2="190"/>
+  </g>
+
+  <!-- Animated waveform -->
+  <g transform="translate(50,290)" fill="none" stroke="#38bdf8" stroke-width="3">
+    <path d="M0 40 Q 20 10, 40 40 T 80 40 T 120 40 T 160 40 T 200 40 T 240 40 T 280 40 T 320 40 T 360 40 T 400 40 T 440 40 T 480 40 T 500 40"/>
+  </g>
+  <g transform="translate(50,310)" fill="none" stroke="#818cf8" stroke-width="2" opacity="0.6">
+    <path d="M0 30 Q 30 5, 60 30 T 120 30 T 180 30 T 240 30 T 300 30 T 360 30 T 420 30 T 480 30 T 520 30"/>
+  </g>
+
+  <!-- Live badge -->
+  <g transform="translate(420,320)">
+    <rect x="-45" y="-18" width="90" height="36" rx="18" fill="#ef4444"/>
+    <circle cx="-26" cy="0" r="6" fill="#ffffff"/>
+    <text x="-14" y="7" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#ffffff">LIVE</text>
+  </g>
+</svg>
