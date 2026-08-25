@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🤖 AI-Powered Customer Support Widget
 
-## Getting Started
+A full-stack, production-ready customer support chat widget with a secure admin dashboard, real-time AI responses, and automated email notifications.
 
-First, run the development server:
+## 🚀 Live Demo & Resources
+- **🌐 Live Website:** [https://customer-support-widget.netlify.app](https://customer-support-widget.netlify.app)
+- **🔐 Admin Login:** [https://customer-support-widget.netlify.app/admin/login](https://customer-support-widget.netlify.app/admin/login) *(Contact me for demo credentials)*
+- **🎥 Video Walkthrough:** [Click here to watch the 1-minute demo](https://www.loom.com/share/01d7f396bf3d4dc18280577f4bca87dc)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## ✨ Key Features
+- **AI Chatbot:** Powered by Groq API (Llama/GPT-OSS) for instant, intelligent, and context-aware responses.
+- **Secure Admin Dashboard:** Full authentication system with login, account creation, and session management.
+- **Password Recovery:** Secure, token-based password reset via Resend email API.
+- **Real-time Database:** Powered by Supabase (PostgreSQL) for storing conversations, configurations, and reset tokens.
+- **Customizable UI:** Admins can dynamically change widget colors, welcome messages, and system prompts.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🛠️ Tech Stack
+- **Frontend:** Next.js 14, React, TypeScript, Tailwind CSS
+- **Backend:** Next.js API Routes, Server Actions
+- **Database & Auth:** Supabase (PostgreSQL)
+- **AI Engine:** Groq API
+- **Email Service:** Resend
+- **Deployment:** Netlify
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 📸 Screenshots
+*(Add 2-3 screenshots of your login page, dashboard, and chat widget here later!)*
 
-## Learn More
+## 🚀 Getting Started Locally
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/neutralizernoahkipkoech-eng/customer-support-widget.git
+   cd customer-support-widget
