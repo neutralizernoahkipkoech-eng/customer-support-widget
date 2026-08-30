@@ -3,8 +3,8 @@
 A full-stack, production-ready customer support chat widget with a secure admin dashboard, real-time AI responses, and automated email notifications.
 
 ## 🚀 Live Demo & Resources
-- **🌐 Live Website:** [https://customer-support-widget.netlify.app](https://customer-support-widget.netlify.app)
-- **🔐 Admin Login:** [https://customer-support-widget.netlify.app/admin/login](https://customer-support-widget.netlify.app/admin/login) *(Contact me for demo credentials)*
+- **🌐 Live Website:** [https://noahkipkoech.com](https://noahkipkoech.com)
+- **🔐 Admin Login:** [https://noahkipkoech.com/admin/login](https://noahkipkoech.com/admin/login) *(Contact me for demo credentials)*
 - **🎥 Video Walkthrough:** [Click here to watch the 1-minute demo](https://www.loom.com/share/01d7f396bf3d4dc18280577f4bca87dc)
 
 
