@@ -24,7 +24,11 @@ A full-stack, production-ready customer support chat widget with a secure admin 
 - **Deployment:** Netlify
 
 ## 📸 Screenshots
-*(Add 2-3 screenshots of your login page, dashboard, and chat widget here later!)*
+![Login Page](./screenshots/Screenshot%202026-07-21%20162612.png)
+
+![Admin Dashboard](./screenshots/Screenshot%202026-07-22%20130430.png)
+
+![Chat Widget](./screenshots/Screenshot%202026-07-27%20122507.png)
 
 ## 🚀 Getting Started Locally
 
