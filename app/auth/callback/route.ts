@@ -1,35 +1,49 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createServerClient } from '@supabase/ssr';
+import { createMiddlewareClient } from '@/lib/supabase-server';
+
+function getSafeRedirectPath(value: string | null): string {
+  if (
+    !value ||
+    !value.startsWith('/') ||
+    value.startsWith('//') ||
+    value.includes('\\')
+  ) {
+    return '/admin/dashboard';
+  }
+
+  return value;
+}
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get('code');
-  const next = searchParams.get('next') ?? '/admin/dashboard';
+  const next = getSafeRedirectPath(searchParams.get('next'));
 
   if (code) {
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          getAll() {
-            return request.cookies.getAll();
-          },
-          setAll(cookiesToSet) {
-            cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          },
-        },
-      }
-    );
+    const { supabase, response } =
+      createMiddlewareClient(request);
 
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { error } =
+      await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
-      const response = NextResponse.redirect(`${origin}${next}`);
-      return response;
+      const redirectResponse = NextResponse.redirect(
+        `${origin}${next}`
+      );
+
+      // Preserve any Supabase session cookies created during
+      // the code exchange.
+      response.cookies.getAll().forEach((cookie) => {
+        redirectResponse.cookies.set(cookie);
+      });
+
+      return redirectResponse;
     }
+
+    console.error('[Auth Callback] Code exchange failed:', error);
   }
 
-  // Return the user to an error page with instructions
-  return NextResponse.redirect(`${origin}/admin/login?error=auth_callback_failed`);
+  return NextResponse.redirect(
+    `${origin}/admin/login?error=auth_callback_failed`
+  );
 }

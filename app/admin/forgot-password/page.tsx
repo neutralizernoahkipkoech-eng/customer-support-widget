@@ -2,6 +2,46 @@
 
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
+import {
+  AlertCircle,
+  ArrowLeft,
+  CheckCircle2,
+  KeyRound,
+  LoaderCircle,
+  LockKeyhole,
+  Mail,
+  MailCheck,
+  SendHorizontal,
+  ShieldCheck,
+} from 'lucide-react';
+
+function LoadingScreen() {
+  return (
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-5 text-white">
+      <div className="absolute left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-500/20 blur-3xl" />
+
+      <section
+        className="relative w-full max-w-sm rounded-3xl border border-white/10 bg-slate-900/90 p-8 text-center shadow-2xl shadow-black/40 backdrop-blur-xl"
+        role="status"
+        aria-live="polite"
+      >
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 shadow-lg shadow-cyan-500/25">
+          <KeyRound className="h-8 w-8" />
+        </div>
+
+        <h1 className="mt-6 text-xl font-black">Password Recovery</h1>
+        <p className="mt-2 text-sm leading-6 text-slate-400">
+          Preparing the secure password reset page.
+        </p>
+
+        <div className="mt-7 flex items-center justify-center gap-2 text-sm font-semibold text-cyan-300">
+          <LoaderCircle className="h-5 w-5 animate-spin" />
+          Loading...
+        </div>
+      </section>
+    </main>
+  );
+}
 
 function ForgotPasswordForm() {
   const [email, setEmail] = useState('');
@@ -9,12 +49,11 @@ function ForgotPasswordForm() {
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     setLoading(true);
     setError(null);
 
-    // Client-side validation
     if (!email.trim()) {
       setError('Please enter your email address.');
       setLoading(false);
@@ -22,6 +61,7 @@ function ForgotPasswordForm() {
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
     if (!emailRegex.test(email)) {
       setError('Please enter a valid email address.');
       setLoading(false);
@@ -38,116 +78,191 @@ function ForgotPasswordForm() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || 'Failed to send reset link. Please try again.');
+        setError(
+          data.error || 'Failed to send reset link. Please try again.'
+        );
         setLoading(false);
         return;
       }
 
-      // Always show success message regardless of whether the email exists
-      // to prevent email enumeration
+      // Always show the same success message to prevent email enumeration.
       setSubmitted(true);
       setLoading(false);
     } catch (err) {
       console.error('[ForgotPassword] Fetch error:', err);
-      setError('Network error. Please check your connection and try again.');
+      setError(
+        'Network error. Please check your connection and try again.'
+      );
       setLoading(false);
     }
   };
 
   if (submitted) {
     return (
-      <div className="flex min-h-screen animate-slide-up items-center justify-center bg-gray-100 px-4">
-        <div className="w-full max-w-md rounded-xl bg-white p-8 shadow-lg">
-          <div className="mb-6 text-center">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-green-100">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-              </svg>
-            </div>
-            <h1 className="text-xl font-bold text-gray-800">Check Your Email</h1>
-            <p className="mt-2 text-sm text-gray-500">
-              If an account exists, a reset link has been sent to your email.
+      <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-4 py-10 text-white">
+        <div className="absolute left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-500/20 blur-3xl" />
+
+        <section className="relative w-full max-w-md animate-slide-up rounded-[2rem] border border-white/10 bg-slate-900/90 p-6 text-center shadow-2xl shadow-black/40 backdrop-blur-xl sm:p-8">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border border-emerald-400/20 bg-emerald-400/10">
+            <MailCheck className="h-10 w-10 text-emerald-300" />
+          </div>
+
+          <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-emerald-300">
+            Reset Link Sent
+          </p>
+
+          <h1 className="mt-2 text-3xl font-black tracking-tight">
+            Check Your Email
+          </h1>
+
+          <p className="mt-3 text-sm leading-6 text-slate-400">
+            If an administrator account exists for that email address, a
+            password reset link has been sent.
+          </p>
+
+          <div className="mt-6 flex items-start gap-3 rounded-2xl border border-emerald-400/20 bg-emerald-400/10 px-4 py-3 text-left text-sm leading-6 text-emerald-200">
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
+            <p>
+              Check your inbox and follow the instructions to reset your
+              password. Also check your spam or junk folder if the email does
+              not appear.
             </p>
           </div>
 
-          <div className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">
-            Please check your inbox and follow the instructions to reset your password.
-          </div>
+          <Link
+            href="/admin/login"
+            className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-600 px-6 py-3.5 text-sm font-black text-white shadow-lg shadow-cyan-500/25 transition hover:-translate-y-0.5"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to Login
+          </Link>
 
-          <div className="mt-6 text-center">
-            <Link href="/admin/login" className="font-medium text-blue-600 transition-colors hover:text-blue-700">
-              ← Back to Login
-            </Link>
-          </div>
-        </div>
-      </div>
+          <p className="mt-6 flex items-center justify-center gap-1.5 text-xs text-slate-500">
+            <LockKeyhole className="h-3.5 w-3.5 text-emerald-400" />
+            Secure password recovery
+          </p>
+        </section>
+      </main>
     );
   }
 
   return (
-    <div className="flex min-h-screen animate-slide-up items-center justify-center bg-gray-100 px-4">
-      <div className="w-full max-w-md rounded-xl bg-white p-8 shadow-lg">
-        <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-blue-100">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-            </svg>
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-4 py-10 text-white">
+      <div className="absolute -left-24 top-0 h-80 w-80 rounded-full bg-cyan-500/20 blur-3xl" />
+      <div className="absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-blue-600/20 blur-3xl" />
+
+      <section className="relative w-full max-w-md animate-slide-up rounded-[2rem] border border-white/10 bg-slate-900/90 p-6 shadow-2xl shadow-black/40 backdrop-blur-xl sm:p-8">
+        <Link
+          href="/admin/login"
+          className="mb-7 inline-flex items-center gap-2 text-sm font-semibold text-slate-400 transition hover:text-cyan-300"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to login
+        </Link>
+
+        <div className="mb-8 text-center">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 shadow-lg shadow-cyan-500/25">
+            <KeyRound className="h-8 w-8" />
           </div>
-          <h1 className="text-xl font-bold text-gray-800">Forgot Password</h1>
-          <p className="mt-1 text-sm text-gray-500">
-            Enter your email and we'll send you a reset link
+
+          <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-cyan-300">
+            SupportWidget AI
+          </p>
+
+          <h1 className="mt-2 text-3xl font-black tracking-tight">
+            Forgot Password
+          </h1>
+
+          <p className="mt-2 text-sm leading-6 text-slate-400">
+            Enter your administrator email address and we will send you a
+            secure password reset link.
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4" autoComplete="off">
+        <form onSubmit={handleSubmit} className="space-y-5" autoComplete="off">
           <div>
-            <label htmlFor="forgot-email" className="block text-sm font-medium text-gray-700">
-              Email
+            <label
+              htmlFor="forgot-email"
+              className="mb-2 block text-sm font-semibold text-slate-200"
+            >
+              Email Address
             </label>
-            <input
-              id="forgot-email"
-              name="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-800 outline-none transition-colors focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-              placeholder="admin@example.com"
-              autoComplete="off"
-              autoCapitalize="off"
-              autoCorrect="off"
-              spellCheck="false"
-              required
-            />
+
+            <div className="relative">
+              <Mail className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
+
+              <input
+                id="forgot-email"
+                name="email"
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                className="w-full rounded-2xl border border-white/10 bg-slate-950/70 py-3.5 pl-12 pr-4 text-sm text-white shadow-inner outline-none transition placeholder:text-slate-500 focus:border-cyan-400 focus:ring-4 focus:ring-cyan-400/10 disabled:opacity-60"
+                placeholder="admin@example.com"
+                autoComplete="off"
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
+                disabled={loading}
+                required
+              />
+            </div>
           </div>
 
           {error && (
-            <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
-              {error}
+            <div
+              className="flex items-start gap-3 rounded-2xl border border-red-400/20 bg-red-400/10 px-4 py-3 text-sm leading-6 text-red-200"
+              role="alert"
+            >
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-300" />
+              <p>{error}</p>
             </div>
           )}
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition-colors duration-200 hover:bg-blue-700 active:scale-95 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:active:scale-100"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-600 px-5 py-3.5 text-sm font-black text-white shadow-lg shadow-cyan-500/25 transition hover:-translate-y-0.5 hover:shadow-cyan-500/35 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-400/25 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {loading ? 'Sending...' : 'Send Reset Link'}
+            {loading ? (
+              <>
+                <LoaderCircle className="h-5 w-5 animate-spin" />
+                Sending Reset Link...
+              </>
+            ) : (
+              <>
+                <SendHorizontal className="h-5 w-5" />
+                Send Reset Link
+              </>
+            )}
           </button>
         </form>
 
-        <div className="mt-4 text-center text-sm">
-          <Link href="/admin/login" className="font-medium text-blue-600 transition-colors hover:text-blue-700">
-            ← Back to Login
+        <div className="mt-6 flex items-start gap-3 rounded-2xl border border-white/10 bg-slate-950/60 p-4 text-sm leading-6 text-slate-400">
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
+          <p>
+            For security, the same confirmation message is shown whether or
+            not an account exists for the email entered.
+          </p>
+        </div>
+
+        <div className="mt-6 border-t border-white/10 pt-6 text-center text-sm text-slate-400">
+          Remember your password?{' '}
+          <Link
+            href="/admin/login"
+            className="font-bold text-cyan-300 transition hover:text-cyan-200"
+          >
+            Sign In
           </Link>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }
 
 export default function ForgotPasswordPage() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<LoadingScreen />}>
       <ForgotPasswordForm />
     </Suspense>
   );

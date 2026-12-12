@@ -4,21 +4,39 @@ import { useEffect, useRef, useState } from 'react';
 import { useChat } from '@ai-sdk/react';
 import { TextStreamChatTransport } from 'ai';
 import { motion } from 'framer-motion';
-import { useChatStore } from '@/lib/store';
-import { useConfigStore } from '@/lib/store';
+import {
+  AlertCircle,
+  Bot,
+  ChevronDown,
+  RotateCcw,
+  SendHorizontal,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
+import { useChatStore, useConfigStore } from '@/lib/store';
 import ChatMessage from './ChatMessage';
 import TypingIndicator from './TypingIndicator';
 
 export default function ChatWindow() {
-  const { isOpen, setOpen, addMessage } = useChatStore();
+  const { isOpen, setOpen } = useChatStore();
   const { config } = useConfigStore();
+
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const lastNotifiedMessageId = useRef<string | null>(null);
   const [inputValue, setInputValue] = useState('');
+
   const raw = config.suggestedQuestions as unknown;
   const safeQuestions: string[] = Array.isArray(raw)
-    ? raw
+    ? raw.filter(
+        (question): question is string =>
+          typeof question === 'string' && question.trim().length > 0
+      )
     : typeof raw === 'string'
-      ? raw.split(',').map((s: string) => s.trim()).filter(Boolean)
+      ? raw
+          .split(',')
+          .map((question) => question.trim())
+          .filter(Boolean)
       : [];
 
   const { messages, sendMessage, status, error, clearError } = useChat({
@@ -36,157 +54,216 @@ export default function ChatWindow() {
 
   const isLoading = status === 'streaming' || status === 'submitted';
   const maxChars = 1000;
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const primaryColor = config.primaryColor || '#0891b2';
+  const backgroundColor = config.backgroundColor || '#ffffff';
 
   useEffect(() => {
-    scrollToBottom();
+    messagesEndRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'end',
+    });
   }, [messages, isLoading]);
 
-  // Dispatch custom event for new messages (for notification bar)
   useEffect(() => {
-    if (messages.length > 0) {
-      const lastMsg = messages[messages.length - 1];
-      let textContent = '';
-      if ('parts' in lastMsg) {
-        for (const part of lastMsg.parts) {
-          if (part.type === 'text' && 'text' in part) {
-            textContent += part.text;
-          }
+    if (!isOpen) return;
+
+    const timer = window.setTimeout(() => {
+      textareaRef.current?.focus();
+    }, 250);
+
+    return () => window.clearTimeout(timer);
+  }, [isOpen]);
+
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    textarea.style.height = 'auto';
+    textarea.style.height = `${Math.min(textarea.scrollHeight, 120)}px`;
+  }, [inputValue]);
+
+  useEffect(() => {
+    if (isLoading || messages.length === 0) return;
+
+    const lastMessage = messages[messages.length - 1];
+
+    if (
+      lastMessage.role !== 'assistant' ||
+      lastNotifiedMessageId.current === lastMessage.id
+    ) {
+      return;
+    }
+
+    let textContent = '';
+
+    if ('parts' in lastMessage) {
+      for (const part of lastMessage.parts) {
+        if (part.type === 'text' && 'text' in part) {
+          textContent += part.text;
         }
       }
-      if (lastMsg.role === 'assistant' && textContent) {
-        window.dispatchEvent(
-          new CustomEvent('chat-new-message', {
-            detail: { aiResponse: textContent },
-          })
-        );
-      }
     }
-  }, [messages]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = inputValue.trim();
-    if (!trimmed || isLoading) return;
-    if (trimmed.length > maxChars) return;
+    if (textContent.trim()) {
+      lastNotifiedMessageId.current = lastMessage.id;
 
-    // Dispatch user message event for notification
+      window.dispatchEvent(
+        new CustomEvent('chat-new-message', {
+          detail: { aiResponse: textContent },
+        })
+      );
+    }
+  }, [messages, isLoading]);
+
+  const sendChatMessage = (message: string) => {
+    const trimmed = message.trim();
+
+    if (!trimmed || isLoading || trimmed.length > maxChars) {
+      return;
+    }
+
     window.dispatchEvent(
       new CustomEvent('chat-new-message', {
         detail: { userMessage: trimmed },
       })
     );
 
-    setInputValue('');
     clearError();
-    sendMessage({
-      text: trimmed,
-    });
+    sendMessage({ text: trimmed });
   };
 
-  const handleSuggestedQuestion = (question: string) => {
-    if (isLoading) return;
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
 
-    // Dispatch user message event for notification
-    window.dispatchEvent(
-      new CustomEvent('chat-new-message', {
-        detail: { userMessage: question },
-      })
-    );
+    const trimmed = inputValue.trim();
+    if (!trimmed || isLoading) return;
 
-    clearError();
-    sendMessage({
-      text: question,
-    });
+    setInputValue('');
+    sendChatMessage(trimmed);
   };
 
   if (!isOpen) return null;
 
   return (
-    <motion.div
+    <motion.section
       initial={{ opacity: 0, y: 50, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 50, scale: 0.95 }}
       transition={{ duration: 0.3, ease: 'easeOut' }}
-      className="fixed bottom-24 right-6 z-50 flex w-[380px] flex-col overflow-hidden rounded-2xl border border-gray-200 shadow-2xl"
-      style={{ backgroundColor: config.backgroundColor || '#ffffff' }}
+      className="fixed bottom-24 right-4 z-[9999] flex max-h-[calc(100dvh-7.5rem)] w-[calc(100vw-2rem)] max-w-[400px] flex-col overflow-hidden rounded-[1.75rem] border border-slate-200 shadow-2xl shadow-black/30 sm:right-6"
+      style={{ backgroundColor }}
+      aria-label="AI customer support chat window"
     >
-      {/* Header */}
       <div
-        className="flex items-center gap-3 px-5 py-4"
-        style={{ backgroundColor: config.primaryColor || '#2563eb' }}
+        className="relative flex shrink-0 items-center gap-3 overflow-hidden px-5 py-4 text-white"
+        style={{
+          background: `linear-gradient(135deg, ${primaryColor}, #1d4ed8)`,
+        }}
       >
-        {config.logo && (
-          <img
-            src={config.logo}
-            alt={config.businessName}
-            className="h-8 w-8 rounded-full object-cover"
-          />
-        )}
-        {!config.logo && (
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-sm">
-            🤖
-          </div>
-        )}
-        <div className="flex-1">
-          <h3 className="text-sm font-semibold text-white">
-            {config.businessName || 'Customer Support'}
-          </h3>
-          <p className="text-xs text-white/80">We typically reply in minutes</p>
+        <div className="absolute -right-8 -top-10 h-28 w-28 rounded-full bg-white/15 blur-xl" />
+        <div className="absolute -bottom-12 left-16 h-24 w-24 rounded-full bg-cyan-300/20 blur-xl" />
+
+        <div className="relative shrink-0">
+          {config.logo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={config.logo}
+              alt={config.businessName || 'Business logo'}
+              className="h-11 w-11 rounded-2xl border border-white/30 object-cover shadow-lg"
+            />
+          ) : (
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/25 bg-white/20 shadow-lg backdrop-blur">
+              <Bot className="h-6 w-6" />
+            </div>
+          )}
+
+          <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-emerald-400" />
         </div>
+
+        <div className="relative min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <h3 className="truncate text-sm font-bold sm:text-base">
+              {config.businessName || 'Customer Support'}
+            </h3>
+            <Sparkles className="h-4 w-4 shrink-0 text-cyan-200" />
+          </div>
+
+          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-white/85">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+            Online - Replies instantly
+          </p>
+        </div>
+
         <button
+          type="button"
           onClick={() => setOpen(false)}
-          className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 text-white transition-colors hover:bg-white/30"
+          className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
           aria-label="Minimize chat"
+          title="Minimize chat"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-          </svg>
+          <ChevronDown className="h-5 w-5" />
         </button>
       </div>
 
-      {/* Messages */}
-      <div className="flex-1 overflow-y-auto py-4" style={{ maxHeight: '400px', backgroundColor: config.backgroundColor || '#ffffff' }}>
+      <div
+        className="min-h-[320px] flex-1 overflow-y-auto scroll-smooth py-4"
+        style={{ maxHeight: '430px', backgroundColor }}
+        aria-live="polite"
+      >
         {messages.length === 0 && !isLoading && (
           <div className="flex flex-col items-center justify-center px-6 py-8 text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full" style={{ backgroundColor: config.primaryColor || '#2563eb' }}>
-              <span className="text-xl">🤖</span>
+            <div
+              className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl text-white shadow-lg"
+              style={{
+                background: `linear-gradient(135deg, ${primaryColor}, #2563eb)`,
+              }}
+            >
+              <Bot className="h-7 w-7" />
             </div>
-            <p className="mb-2 text-sm font-medium text-gray-800">
+
+            <p className="mb-2 max-w-xs text-sm font-semibold leading-6 text-slate-800">
               {config.welcomeMessage || 'Hello! How can I help you today?'}
             </p>
-            <p className="mb-4 text-xs text-gray-500">
-              Choose a question below or type your own
+
+            <p className="mb-5 text-xs leading-5 text-slate-500">
+              Choose a suggested question below or type your own message.
             </p>
-            <div className="flex flex-wrap justify-center gap-2">
-              {safeQuestions.map((question, index) => (
-                <button
-                  key={index}
-                  onClick={() => handleSuggestedQuestion(question)}
-                  className="rounded-full border px-3 py-1.5 text-xs transition-colors hover:opacity-80"
-                  style={{
-                    borderColor: config.primaryColor || '#2563eb',
-                    backgroundColor: `${config.primaryColor}15` || '#eff6ff',
-                    color: config.primaryColor || '#2563eb',
-                  }}
-                >
-                  {question}
-                </button>
-              ))}
-            </div>
+
+            {safeQuestions.length > 0 && (
+              <div className="flex flex-wrap justify-center gap-2">
+                {safeQuestions.map((question, index) => (
+                  <button
+                    key={`${question}-${index}`}
+                    type="button"
+                    onClick={() => sendChatMessage(question)}
+                    className="rounded-full border px-3.5 py-2 text-xs font-semibold shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                    style={{
+                      borderColor: `${primaryColor}55`,
+                      backgroundColor: `${primaryColor}14`,
+                      color: primaryColor,
+                    }}
+                  >
+                    {question}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
+
         {messages.map((message) => {
           let textContent = '';
+
           if ('parts' in message) {
             for (const part of message.parts) {
               if (part.type === 'text' && 'text' in part) {
                 textContent += part.text;
               }
             }
+          }
+
+          if (!textContent && message.role === 'assistant') {
+            return null;
           }
 
           return (
@@ -196,62 +273,97 @@ export default function ChatWindow() {
                 id: message.id,
                 role: message.role === 'user' ? 'user' : 'assistant',
                 content: textContent,
-                timestamp: Date.now(),
               }}
               primaryColor={config.primaryColor}
               secondaryColor={config.secondaryColor}
             />
           );
         })}
+
         {isLoading && <TypingIndicator />}
+
         {error && (
-          <div className="mx-4 my-2 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-600">
-            {error.message || 'Sorry, something went wrong. Please try again.'}
+          <div className="mx-4 my-3 flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
+
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold">Message could not be sent</p>
+              <p className="mt-1 text-xs leading-5 text-red-600">
+                {error.message ||
+                  'Sorry, something went wrong. Please try again.'}
+              </p>
+
+              <button
+                type="button"
+                onClick={clearError}
+                className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-red-700 transition hover:text-red-900"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Dismiss and try again
+              </button>
+            </div>
           </div>
         )}
+
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input */}
-      <form onSubmit={handleSubmit} className="border-t border-gray-200 p-4" style={{ backgroundColor: config.backgroundColor || '#ffffff' }}>
+      <form
+        onSubmit={handleSubmit}
+        className="shrink-0 border-t border-slate-200 p-4"
+        style={{ backgroundColor }}
+      >
         <div className="flex items-end gap-2">
           <textarea
+            ref={textareaRef}
             value={inputValue}
-            onChange={(e) => {
-              if (e.target.value.length <= maxChars) {
-                setInputValue(e.target.value);
-              }
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
+            onChange={(event) => setInputValue(event.target.value)}
+            onKeyDown={(event) => {
+              if (
+                event.key === 'Enter' &&
+                !event.shiftKey &&
+                !event.nativeEvent.isComposing
+              ) {
+                event.preventDefault();
+
                 if (inputValue.trim() && !isLoading) {
-                  handleSubmit(e);
+                  event.currentTarget.closest('form')?.requestSubmit();
                 }
               }
             }}
             placeholder="Type your message..."
             disabled={isLoading}
             rows={1}
-            className="flex-1 resize-none rounded-xl border border-gray-300 bg-gray-50 px-4 py-2.5 text-sm text-gray-800 placeholder-gray-400 outline-none transition-colors focus:border-blue-500 focus:bg-white focus:ring-1 focus:ring-blue-500 disabled:opacity-50"
-            style={{ minHeight: '42px', maxHeight: '120px' }}
+            maxLength={maxChars}
+            aria-label="Type your message"
+            className="max-h-[120px] min-h-[46px] flex-1 resize-none overflow-y-auto rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm leading-5 text-slate-800 shadow-inner outline-none transition placeholder:text-slate-400 focus:border-cyan-500 focus:bg-white focus:ring-4 focus:ring-cyan-100 disabled:cursor-not-allowed disabled:opacity-60"
           />
+
           <button
             type="submit"
             disabled={isLoading || !inputValue.trim()}
             aria-label="Send message"
-            className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl text-white transition-all hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50"
-            style={{ backgroundColor: config.primaryColor || '#2563eb' }}
+            title="Send message"
+            className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-2xl text-white shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-200 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
+            style={{
+              background: `linear-gradient(135deg, ${primaryColor}, #2563eb)`,
+            }}
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 19V5m0 0l-7 7m7-7l7 7" />
-            </svg>
+            <SendHorizontal className="h-5 w-5" />
           </button>
         </div>
-        <p className="mt-1 text-right text-[10px] text-gray-400">
-          {inputValue.length}/{maxChars} &middot; Enter to send
-        </p>
+
+        <div className="mt-2 flex items-center justify-between gap-3 text-[10px] text-slate-400">
+          <span className="flex items-center gap-1">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+            Secure AI support
+          </span>
+
+          <span>
+            {inputValue.length}/{maxChars} - Enter to send
+          </span>
+        </div>
       </form>
-    </motion.div>
+    </motion.section>
   );
 }

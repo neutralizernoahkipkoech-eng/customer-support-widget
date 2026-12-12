@@ -1,85 +1,168 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { Resend } from 'resend';
+import { resend } from '@/lib/resend';
 
-export async function POST(req: NextRequest) {
+const GENERIC_MESSAGE =
+  'If an account exists, a reset link has been sent.';
+
+function jsonResponse(
+  body: Record<string, unknown>,
+  status = 200
+) {
+  return NextResponse.json(body, {
+    status,
+    headers: {
+      'Cache-Control': 'no-store',
+    },
+  });
+}
+
+export async function POST(request: NextRequest) {
   try {
-    const { email } = await req.json();
-    
+    const body = await request.json().catch(() => null);
+
+    const email =
+      typeof body?.email === 'string'
+        ? body.email.trim().toLowerCase()
+        : '';
+
     if (!email) {
-      return NextResponse.json({ error: 'Email is required' }, { status: 400 });
+      return jsonResponse(
+        { error: 'Email is required.' },
+        400
+      );
     }
 
-    // Dynamically import supabase server client
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(email) || email.length > 320) {
+      return jsonResponse({ message: GENERIC_MESSAGE });
+    }
+
     const { createClient } = await import('@/lib/supabase-server');
     const supabase = await createClient();
 
-    // Check if user exists
-    const { data: user } = await supabase
+    const { data: user, error: userError } = await supabase
       .from('admin_users')
       .select('email')
-      .eq('email', email.toLowerCase().trim())
-      .single();
+      .eq('email', email)
+      .maybeSingle();
 
-    if (!user) {
-      // Don't reveal if user exists or not (security)
-      return NextResponse.json({ 
-        message: 'If an account exists, a reset link has been sent' 
-      });
+    if (userError) {
+      console.error(
+        '[Forgot Password] Failed to check admin user:',
+        userError
+      );
+
+      return jsonResponse(
+        { error: 'Failed to send reset email.' },
+        500
+      );
     }
 
-    // Generate reset token
-    const token = crypto.randomUUID();
-    const expiresAt = new Date(Date.now() + 3600000); // 1 hour
+    if (!user) {
+      return jsonResponse({ message: GENERIC_MESSAGE });
+    }
 
-    // Save token to database
+    const token = crypto.randomUUID();
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+
     const { error: insertError } = await supabase
       .from('password_resets')
       .insert({
-        email: email.toLowerCase().trim(),
+        email,
         token,
-        expires_at: expiresAt.toISOString()
+        expires_at: expiresAt.toISOString(),
       });
 
     if (insertError) {
-      console.error('Failed to save reset token:', insertError);
-      throw insertError;
+      console.error(
+        '[Forgot Password] Failed to save reset token:',
+        insertError
+      );
+
+      return jsonResponse(
+        { error: 'Failed to send reset email.' },
+        500
+      );
     }
 
-    // Initialize Resend
-    const resend = new Resend(process.env.RESEND_API_KEY);
+    if (!resend) {
+      console.error(
+        '[Forgot Password] RESEND_API_KEY is not configured.'
+      );
 
-    // Send email
-    const resetLink = `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/admin/reset-password?token=${token}`;
+      return jsonResponse(
+        { error: 'Failed to send reset email.' },
+        500
+      );
+    }
 
-    await resend.emails.send({
-      from: 'Customer Support <onboarding@resend.dev>',
+    const siteUrl = (
+      process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+    ).replace(/\/$/, '');
+
+    const resetLink =
+      `${siteUrl}/admin/reset-password?token=${encodeURIComponent(token)}`;
+
+    const { error: emailError } = await resend.emails.send({
+      from:
+        process.env.RESEND_FROM_EMAIL ||
+        'Customer Support <onboarding@resend.dev>',
       to: email,
       subject: 'Reset Your Password',
       html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px;">
           <h2 style="color: #2563eb;">Password Reset Request</h2>
-          <p>You requested to reset your password. Click the button below to create a new password:</p>
-          <a href="${resetLink}" 
-             style="display: inline-block; background: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 20px 0;">
+
+          <p>
+            You requested to reset your password.
+            Click the button below to create a new password:
+          </p>
+
+          <a
+            href="${resetLink}"
+            style="display: inline-block; background: #2563eb; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 20px 0;"
+          >
             Reset Password
           </a>
+
           <p>This link expires in 1 hour.</p>
-          <p style="color: #6b7280; font-size: 12px;">If you didn't request this, you can ignore this email.</p>
+
+          <p style="color: #6b7280; font-size: 12px;">
+            If you did not request this, you can ignore this email.
+          </p>
         </div>
-      `
+      `,
+      text: [
+        'Password Reset Request',
+        '',
+        'Use the following link to create a new password:',
+        resetLink,
+        '',
+        'This link expires in 1 hour.',
+        'If you did not request this, you can ignore this email.',
+      ].join('\n'),
     });
 
-    console.log('Password reset email sent to:', email);
+    if (emailError) {
+      console.error(
+        '[Forgot Password] Failed to send email:',
+        emailError
+      );
 
-    return NextResponse.json({ 
-      message: 'If an account exists, a reset link has been sent' 
-    });
+      return jsonResponse(
+        { error: 'Failed to send reset email.' },
+        500
+      );
+    }
 
+    return jsonResponse({ message: GENERIC_MESSAGE });
   } catch (error) {
-    console.error('Forgot password error:', error);
-    return NextResponse.json(
-      { error: 'Failed to send reset email' },
-      { status: 500 }
+    console.error('[Forgot Password] Error:', error);
+
+    return jsonResponse(
+      { error: 'Failed to send reset email.' },
+      500
     );
   }
 }

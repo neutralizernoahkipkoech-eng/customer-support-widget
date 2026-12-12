@@ -13,9 +13,13 @@ export default function EmbeddedChat() {
   }, [loadConfig]);
 
   return (
-    <>
+    <div
+      className="relative z-[9999]"
+      aria-label="AI customer support chat"
+      data-support-widget="embedded-chat"
+    >
       <ChatButton />
       <ChatWindow />
-    </>
+    </div>
   );
 }

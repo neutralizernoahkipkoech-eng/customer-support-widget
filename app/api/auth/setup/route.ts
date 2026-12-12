@@ -1,109 +1,160 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { hashPassword } from '@/lib/password';
 
+function jsonResponse(
+  body: Record<string, unknown>,
+  status = 200
+) {
+  return NextResponse.json(body, {
+    status,
+    headers: {
+      'Cache-Control': 'no-store',
+    },
+  });
+}
+
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { email, password } = body || {};
+    const body = await request.json().catch(() => null);
 
-    console.log('[Auth Setup] Attempting first-time admin setup for email:', email);
+    const email =
+      typeof body?.email === 'string'
+        ? body.email.trim().toLowerCase()
+        : '';
+
+    const password =
+      typeof body?.password === 'string' ? body.password : '';
 
     if (!email || !password) {
-      return NextResponse.json(
-        { error: 'Email and password are required' },
-        { status: 400 }
+      return jsonResponse(
+        { error: 'Email and password are required.' },
+        400
       );
     }
 
-    // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return NextResponse.json(
-        { error: 'Please enter a valid email address' },
-        { status: 400 }
+
+    if (!emailRegex.test(email) || email.length > 320) {
+      return jsonResponse(
+        { error: 'Please enter a valid email address.' },
+        400
       );
     }
 
-    // Validate password strength
     if (password.length < 6) {
-      return NextResponse.json(
-        { error: 'Password must be at least 6 characters long' },
-        { status: 400 }
+      return jsonResponse(
+        {
+          error:
+            'Password must be at least 6 characters long.',
+        },
+        400
       );
     }
 
-    // Dynamically import supabase server client (avoids edge runtime issues)
+    if (password.length > 200) {
+      return jsonResponse(
+        { error: 'Password is too long.' },
+        400
+      );
+    }
+
     const { createClient } = await import('@/lib/supabase-server');
     const supabase = await createClient();
 
-    // Check if any admin already exists
     const { data: existingAdmins, error: checkError } = await supabase
       .from('admin_users')
       .select('id')
       .limit(1);
 
     if (checkError) {
-      console.error('[Auth Setup] Error checking existing admins:', checkError);
-      
-      // If the table doesn't exist yet, we can still proceed with setup
-      // since the table will be created by the user in Supabase
-      const isTableMissing = checkError.code === '42P01' || 
-        (checkError.message && checkError.message.includes('does not exist'));
-      
+      console.error(
+        '[Auth Setup] Error checking existing admins:',
+        checkError
+      );
+
+      const isTableMissing =
+        checkError.code === '42P01' ||
+        checkError.message?.includes('does not exist');
+
       if (!isTableMissing) {
-        return NextResponse.json(
-          { error: 'Failed to check admin status. Please ensure the admin_users table exists.' },
-          { status: 500 }
+        return jsonResponse(
+          {
+            error:
+              'Failed to check admin status. Please ensure the admin_users table exists.',
+          },
+          500
         );
       }
-      
-      console.log('[Auth Setup] admin_users table not found, proceeding with setup');
-    }
 
-    if (existingAdmins && existingAdmins.length > 0) {
-      console.log('[Auth Setup] Admin already exists, rejecting setup attempt');
-      return NextResponse.json(
-        { error: 'Admin account already exists. Please use the login page.' },
-        { status: 409 }
+      console.warn(
+        '[Auth Setup] admin_users table was not found.'
       );
     }
 
-    // Hash the password before storing
-    const passwordHash = await hashPassword(password);
-    console.log('[Auth Setup] Password hashed successfully');
+    if (existingAdmins && existingAdmins.length > 0) {
+      return jsonResponse(
+        {
+          error:
+            'Admin account already exists. Please use the login page.',
+        },
+        409
+      );
+    }
 
-    // Create the admin user
+    const passwordHash = await hashPassword(password);
+
     const { data: newAdmin, error: insertError } = await supabase
       .from('admin_users')
       .insert({
-        email: email.toLowerCase().trim(),
+        email,
         password_hash: passwordHash,
       })
       .select('id, email, created_at')
       .single();
 
     if (insertError) {
-      console.error('[Auth Setup] Error creating admin:', insertError);
-      return NextResponse.json(
-        { error: 'Failed to create admin account. Please try again.' },
-        { status: 500 }
+      console.error(
+        '[Auth Setup] Error creating admin:',
+        insertError
+      );
+
+      if (insertError.code === '23505') {
+        return jsonResponse(
+          {
+            error:
+              'Admin account already exists. Please use the login page.',
+          },
+          409
+        );
+      }
+
+      return jsonResponse(
+        {
+          error:
+            'Failed to create admin account. Please try again.',
+        },
+        500
       );
     }
 
-    console.log('[Auth Setup] Admin created successfully:', newAdmin?.email);
-    return NextResponse.json({
-      success: true,
-      message: 'Admin account created successfully. Please sign in.',
-      admin: {
-        email: newAdmin?.email,
-        created_at: newAdmin?.created_at,
+    return jsonResponse(
+      {
+        success: true,
+        message:
+          'Admin account created successfully. Please sign in.',
+        admin: {
+          email: newAdmin?.email,
+          created_at: newAdmin?.created_at,
+        },
       },
-    });
+      201
+    );
   } catch (error) {
     console.error('[Auth Setup] Error:', error);
-    return NextResponse.json(
-      { error: 'Failed to process setup request' },
-      { status: 500 }
+
+    return jsonResponse(
+      { error: 'Failed to process setup request.' },
+      500
     );
   }
 }

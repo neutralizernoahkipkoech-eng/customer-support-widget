@@ -1,74 +1,122 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { signSession, SESSION_COOKIE, isRateLimited, resetRateLimit } from '@/lib/auth';
+import {
+  signSession,
+  SESSION_COOKIE,
+  isRateLimited,
+  resetRateLimit,
+} from '@/lib/auth';
 import { verifyPassword } from '@/lib/password';
+
+const SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
+
+function jsonResponse(
+  body: Record<string, unknown>,
+  status = 200
+) {
+  return NextResponse.json(body, {
+    status,
+    headers: {
+      'Cache-Control': 'no-store',
+    },
+  });
+}
+
+function getClientIp(request: NextRequest): string {
+  const forwardedFor = request.headers.get('x-forwarded-for');
+  const realIp = request.headers.get('x-real-ip');
+
+  return (
+    forwardedFor?.split(',')[0]?.trim() ||
+    realIp?.trim() ||
+    'unknown'
+  );
+}
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { email, password } = body || {};
+    const body = await request.json().catch(() => null);
 
-    console.log('[Auth Login] Attempting login for email:', email);
+    const email =
+      typeof body?.email === 'string'
+        ? body.email.trim().toLowerCase()
+        : '';
+
+    const password =
+      typeof body?.password === 'string' ? body.password : '';
 
     if (!email || !password) {
-      return NextResponse.json(
-        { error: 'Email and password are required' },
-        { status: 400 }
+      return jsonResponse(
+        { error: 'Email and password are required.' },
+        400
       );
     }
 
-    // Get client IP for rate limiting
-    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    // Rate limiting: block after 5 failed attempts per 15 minutes
+    if (!emailRegex.test(email) || email.length > 320) {
+      return jsonResponse(
+        { error: 'Invalid email or password.' },
+        401
+      );
+    }
+
+    if (password.length > 200) {
+      return jsonResponse(
+        { error: 'Invalid email or password.' },
+        401
+      );
+    }
+
+    const ip = getClientIp(request);
+
     if (isRateLimited(ip)) {
-      console.log('[Auth Login] Rate limit exceeded for IP:', ip);
-      return NextResponse.json(
-        { error: 'Too many login attempts. Please try again later.' },
-        { status: 429 }
+      console.warn('[Auth Login] Rate limit exceeded for IP:', ip);
+
+      return jsonResponse(
+        {
+          error:
+            'Too many login attempts. Please try again in 15 minutes.',
+        },
+        429
       );
     }
 
-    // Dynamically import supabase server client
     const { createClient } = await import('@/lib/supabase-server');
     const supabase = await createClient();
 
-    // Look up the admin user by email
     const { data: admin, error: queryError } = await supabase
       .from('admin_users')
       .select('id, email, password_hash')
-      .eq('email', email.toLowerCase().trim())
+      .eq('email', email)
       .single();
 
     if (queryError || !admin) {
-      console.log('[Auth Login] No admin found for email:', email);
-      return NextResponse.json(
-        { error: 'Invalid email or password' },
-        { status: 401 }
+      return jsonResponse(
+        { error: 'Invalid email or password.' },
+        401
       );
     }
 
-    // Verify the password against the stored bcrypt hash
-    const isValid = await verifyPassword(password, admin.password_hash);
+    const isValid = await verifyPassword(
+      password,
+      admin.password_hash
+    );
 
     if (!isValid) {
-      console.log('[Auth Login] Invalid password for email:', email);
-      return NextResponse.json(
-        { error: 'Invalid email or password' },
-        { status: 401 }
+      return jsonResponse(
+        { error: 'Invalid email or password.' },
+        401
       );
     }
 
-    // Reset rate limit on successful login
     resetRateLimit(ip);
 
-    // Create a signed session token
     const token = await signSession(admin.email);
 
-    // Set the session cookie
-    const response = NextResponse.json({
+    const response = jsonResponse({
       success: true,
       email: admin.email,
-      message: 'Login successful',
+      message: 'Login successful.',
     });
 
     response.cookies.set(SESSION_COOKIE, token, {
@@ -76,16 +124,17 @@ export async function POST(request: NextRequest) {
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       path: '/',
-      maxAge: 7 * 24 * 60 * 60, // 7 days
+      maxAge: SESSION_MAX_AGE_SECONDS,
+      priority: 'high',
     });
 
-    console.log('[Auth Login] Login successful for email:', admin.email);
     return response;
   } catch (error) {
     console.error('[Auth Login] Error:', error);
-    return NextResponse.json(
-      { error: 'Failed to process login request' },
-      { status: 500 }
+
+    return jsonResponse(
+      { error: 'Failed to process login request.' },
+      500
     );
   }
 }
